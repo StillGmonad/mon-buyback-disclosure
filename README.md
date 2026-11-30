@@ -22,7 +22,11 @@ Choose a channel based on the facts and jurisdiction. A regulatory report does n
 
 **Quick agent prompt**
 
-> Help me review and, if appropriate, report my own MON buyback disclosure concern. Ask which statement I saw, what evidence I have, and whether I traded. Recommend the applicable official portal from this README and draft a factual English report. Show me the destination, final text, and attachments. Submit only after I explicitly approve that exact submission, and then show me the confirmation. Leave login, identity verification, attestations, and CAPTCHA to me. If you cannot submit, hand me the draft and the official link.
+```text
+Help me review and, if appropriate, report my own MON buyback disclosure concern. Ask which statement I saw, what evidence I have, and whether I traded. Recommend the applicable official portal from this README and draft a factual English report. Show me the destination, final text, and attachments. Submit only after I explicitly approve that exact submission, and then show me the confirmation. Leave login, identity verification, attestations, and CAPTCHA to me. If you cannot submit, hand me the draft and the official link.
+
+https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.md
+```
 
 ## Share public sources or ask a question
 
