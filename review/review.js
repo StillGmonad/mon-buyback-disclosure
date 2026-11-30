@@ -13,6 +13,7 @@ const categoryLabels = {
   reply: ["Public response", "공개 답변", "公开回应"],
   incentive: ["Public incentive", "공개 인센티브", "公开激励"],
   event: ["Public event", "공개 행사", "公开活动"],
+  partnership: ["Disclosed partnership", "공개된 파트너십", "已披露合作"],
 };
 const sections = {
   timeline: {
@@ -24,12 +25,21 @@ const sections = {
       "按时间查看原始披露与后续发言。每条记录列出来源可支持的事实和仍需证据的问题。",
     ],
   },
+  community: {
+    tab: ["Submit evidence", "자료 제출", "提交证据"],
+    title: ["Submit evidence for review", "검토할 자료 제출", "提交待核查线索"],
+    summary: [
+      "Send original public sources to moderators first. Approved summaries can be voted on by GitHub users. Votes measure community feedback.",
+      "원본 공개 자료를 먼저 운영진에게 보내세요. 승인된 요약에 GitHub 사용자가 투표할 수 있습니다.",
+      "先把公开原始来源提交给审核者。审核通过的摘要可由 GitHub 用户投票，票数反映社区反馈。",
+    ],
+  },
   promotion: {
     tab: ["Promotion disclosures", "홍보 관계 공개", "推广披露核查"],
     title: ["Promotions and incentives", "홍보와 인센티브", "推广与激励记录"],
     summary: [
-      "The sources document public programs. No reviewed source establishes that a named creator was paid by Monad Foundation or Category Labs to make a misleading MON endorsement.",
-      "공개 자료에서 확인되는 프로그램을 정리했습니다. 검토한 자료로는 특정 창작자가 Monad 재단이나 Category Labs의 보수를 받고 MON에 대해 오해를 부르는 홍보를 했다고 확인할 수 없습니다.",
+      "The sources document public programs and a disclosed partnership. No reviewed source establishes that a named creator was paid by Monad Foundation or Category Labs to make a misleading MON endorsement.",
+      "공개 자료에서 확인되는 프로그램과 파트너십을 정리했습니다. 검토한 자료로는 특정 창작자가 Monad 재단이나 Category Labs의 보수를 받고 MON에 대해 오해를 부르는 홍보를 했다고 확인할 수 없습니다.",
       "这里记录有公开依据的推广与激励。已核对的资料未能证实某位创作者由 Monad 基金会或 Category Labs 付费发布误导性的 MON 推广。",
     ],
   },
@@ -81,18 +91,26 @@ function makeRecord(entry) {
 }
 
 function renderSection() {
-  const section = location.hash === "#promotion" ? "promotion" : "timeline";
-  for (const id of ["timeline", "promotion"]) {
+  const requestedSection = location.hash.slice(1);
+  const section = Object.hasOwn(sections, requestedSection) ? requestedSection : "timeline";
+  for (const id of Object.keys(sections)) {
     const tab = document.getElementById(id + "-tab");
     tab.removeAttribute("aria-current");
     if (id === section) tab.setAttribute("aria-current", "location");
   }
   for (const choice of document.querySelectorAll(".languages a")) {
-    choice.href = "?lang=" + choice.hreflang + "#" + section;
+    choice.href = "?lang=" + choice.getAttribute("hreflang") + "#" + section;
   }
   text("section-title", sections[section].title);
   text("section-summary", sections[section].summary);
   const container = document.getElementById("records");
+  const community = document.getElementById("community");
+  community.hidden = section !== "community";
+  container.hidden = section === "community";
+  if (section === "community") {
+    renderCommunity(community, localeIndex);
+    return;
+  }
   container.className = section;
   container.replaceChildren(...records[section].map(makeRecord));
   if (section === "promotion") {
@@ -117,6 +135,7 @@ text("summary", [
 text("cutoff", ["Sources reviewed through Nov 30, 2026", "2026년 11월 30일까지 검토", "材料核对截至 2026 年 11 月 30 日"]);
 text("timeline-tab", sections.timeline.tab);
 text("promotion-tab", sections.promotion.tab);
+text("community-tab", sections.community.tab);
 text("help-title", ["Have a source or concern?", "자료나 우려 사항이 있나요?", "有线索或疑虑？"]);
 text("help-copy", [
   "Share a verifiable public source or prepare a private submission to an appropriate agency.",

@@ -66,3 +66,31 @@ h3 { margin: 10px 0 1px; line-height: 1.28; font-size: 1.27rem; }
   .timeline .record::before { left: -21px; }
   .record { padding: 15px 13px; }
 }
+
+[hidden] { display: none !important; }
+.community-form { margin-top: 14px; }
+.community-form label { display: block; font-weight: 650; margin: 12px 0 8px; }
+.community-form label > :is(input:not([type="checkbox"]), select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #8393a7;
+  border-radius: 4px;
+}
+.community-form label.consent { display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: flex-end; gap: 8px; }
+.community-form textarea { resize: vertical; }
+.community-status { margin-bottom: 8px; color: var(--blue); }
+.community-status:empty { display: none; }
+#community button { font: inherit; font-weight: 640; padding: 5px 9px; border: 1px solid var(--blue); background: white; color: var(--blue); border-radius: 4px; cursor: pointer; }
+#community button[aria-pressed="true"], #community button[type="submit"] { background: var(--blue); color: white; }
+#community button:disabled { opacity: .6; cursor: default; }
+#community button:focus-visible { outline: 3px solid #dd8b21; outline-offset: 3px; }
+#community h4 { margin: 0 0 6px; font-size: 1.08rem; }
+#community .record { overflow-wrap: anywhere; }
+#community .moderation-item { border-top: 1px solid var(--rule); padding-top: 12px; }
+.vote-buttons, .moderation-item button + button { margin-top: 8px; }
+.vote-buttons button + button, .moderation-item button + button { margin-left: 8px; }

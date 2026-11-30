@@ -167,5 +167,25 @@ const records = {
       ],
       sources: [["Monday Trade · program announcement", "https://blog.monday.trade/monday-maverick-ambassador-program/"]],
     },
+     {
+      date: "2026-11-24",
+      kind: "partnership",
+      actor: "Hannah Web3 · @thaiha_nhth",
+      title: ["Paid partnership label on a Zerion post", "Zerion 게시물의 유료 파트너십 표기", "Zerion 相关帖文标注付费合作"],
+      fact: [
+        "The X post promoted Zerion’s Monad DeFi tracking feature and displayed a paid partnership label. Zerion’s own launch post describes the feature and coverage.",
+        "해당 X 게시물은 Zerion의 Monad DeFi 추적 기능을 홍보하고 유료 파트너십을 표시했습니다. Zerion의 발표에서 기능과 지원 범위를 확인할 수 있습니다.",
+        "这条 X 帖子推广 Zerion 的 Monad DeFi 仓位追踪功能，并带有付费合作标识。Zerion 自己的发布说明列出了功能和覆盖范围。",
+      ],
+      question: [
+        "The label establishes a disclosed partnership. The public post does not identify the payer or connect the promotion to Category Labs’ MON buyback.",
+        "표시는 파트너십이 공개됐음을 보여 줍니다. 게시물에는 지급 주체가 명시되지 않았고 Category Labs의 MON 매입과의 연결 근거도 없습니다.",
+        "标签表明帖子披露了付费合作。公开帖文未明示付款方，也没有材料将该推广与 Category Labs 的 MON 回购联系起来。",
+      ],
+      sources: [
+        ["Creator post · X", "https://x.com/thaiha_nhth/status/2125165077653536922"],
+        ["Zerion · feature announcement", "https://zerion.io/blog/monad-defi-positions-now-in-zerion/"],
+      ],
+    },
   ],
 };
