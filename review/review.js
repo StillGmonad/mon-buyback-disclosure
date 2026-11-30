@@ -11,7 +11,7 @@ const categoryLabels = {
   official: ["Official update", "공식 발표", "官方动态"],
   commentary: ["Market commentary", "시장 의견", "市场评论"],
   purchase: ["Open-market purchases", "공개시장 매입", "公开市场购买"],
-  foundation: ["Foundation program", "재단 프로그램", "基金会计划"],
+  foundation: ["Separate foundation program", "별도의 재단 프로그램", "基金会独立计划"],
   reply: ["Public response", "공개 답변", "公开回应"],
   incentive: ["Public incentive", "공개 인센티브", "公开激励"],
   event: ["Public event", "공개 행사", "公开活动"],
@@ -36,12 +36,6 @@ function link(label, url) {
   return anchor;
 }
 
-function sdkButton(control) {
-  const wrapper = element("ui-button");
-  wrapper.append(control);
-  return wrapper;
-}
-
 function prependIcon(control, name) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   const use = document.createElementNS(svg.namespaceURI, "use");
@@ -53,73 +47,131 @@ function prependIcon(control, name) {
 }
 
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+const chartEntries = records.timeline.concat(records.promotion.filter((entry) => entry.date));
 const eventCards = new Map();
-let selectedEvent = null;
+let activePanel = "disclosures";
 let timeline;
 const panels = new Map();
 
-function setMobileView(view) {
-  document.querySelector(".workstation").dataset.mobileView = view;
-  document.getElementById("mobile-chart").setAttribute("aria-pressed", String(view === "chart"));
-  document.getElementById("mobile-content").setAttribute("aria-pressed", String(view === "content"));
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+const workstation = document.querySelector(".workstation");
+const viewButtons = [...document.querySelectorAll(".view-switch button")];
+
+function setView(view) {
+  workstation.dataset.view = view;
+  for (const button of viewButtons) button.setAttribute("aria-pressed", String(button.id === view + "-view"));
 }
 
-function openPanel(name, exposeOnMobile = true) {
-  const tabs = document.getElementById("review-tabs");
-  tabs.value = name;
-  for (const panel of tabs.querySelectorAll("ui-tabs-panel")) {
-    panel.hidden = panel.getAttribute("value") !== name;
+for (const button of viewButtons) {
+  button.addEventListener("click", () => setView(button.id.replace("-view", "")));
+}
+
+function openPanel(name) {
+  activePanel = name;
+  for (const tab of tabs) {
+    const active = tab.getAttribute("aria-controls") === name;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !active;
   }
-  if (exposeOnMobile) setMobileView("content");
+  highlightCurrentRecord();
 }
 
-function openCard(index, exposeOnMobile = true) {
-  const isCreator = records.timeline[index].kind === "commentary";
-  const name = isCreator ? "creator-posts" : "disclosures";
+function openCard(index, focus = true) {
+  const card = eventCards.get(index);
+  const name = card.closest(".review-panel").id;
   const pager = panels.get(name);
-  pager.show(pager.items.findIndex((item) => item.querySelector("article")?.id === "event-" + index));
-  openPanel(name, exposeOnMobile);
+  pager.show(pager.items.indexOf(card));
+  openPanel(name);
+  if (focus) {
+    setView("records");
+    card.querySelector("h4").focus({ preventScroll: true });
+  }
 }
 
-function paginate(container, name) {
+function paginate(container, name, initialCard) {
   const items = [...container.children];
   let position = 0;
+  const picker = element("label", "", "record-picker");
+  const pickerLabel = element("span", localized(["Jump to a record", "기록 바로 찾기", "选择一条记录"]));
+  const select = element("select");
+  for (const item of items) {
+    const date = item.querySelector("time");
+    const title = item.querySelector("h4").textContent;
+    select.append(element("option", date ? date.textContent + " · " + title : title));
+  }
+  picker.append(pickerLabel, select);
+  container.before(picker);
   const controls = element("div", "", "record-pager");
   const counter = element("output");
   counter.setAttribute("aria-live", "polite");
   const previous = element("button", localized(["Previous", "이전", "上一条"]));
   const next = element("button", localized(["Next", "다음", "下一条"]));
   previous.type = next.type = "button";
-  controls.append(sdkButton(previous), counter, sdkButton(next));
+  for (const [button, symbol] of [[previous, "‹"], [next, "›"]]) {
+    button.setAttribute("aria-label", button.textContent);
+    const label = element("span", button.textContent, "pager-label");
+    const icon = element("span", symbol, "pager-arrow");
+    icon.setAttribute("aria-hidden", "true");
+    button.replaceChildren(label, icon);
+  }
+  controls.append(previous, counter, next);
   container.after(controls);
+
   function show(index) {
     if (index < 0 || index >= items.length) return;
     position = index;
-    items.forEach((item, i) => { item.hidden = i !== position; });
-    previous.parentElement.toggleAttribute("disabled", position === 0);
-    next.parentElement.toggleAttribute("disabled", position === items.length - 1);
+    select.selectedIndex = index;
+    for (const [i, item] of items.entries()) {
+      item.hidden = i !== position;
+      item.toggleAttribute("data-selected", i === position);
+    }
+    previous.setAttribute("aria-disabled", String(position === 0));
+    next.setAttribute("aria-disabled", String(position === items.length - 1));
     counter.textContent = (position + 1) + " / " + items.length;
+    container.scrollTop = 0;
+    if (name === activePanel) highlightCurrentRecord();
   }
+
+  select.addEventListener("change", () => show(select.selectedIndex));
   previous.addEventListener("click", () => show(position - 1));
   next.addEventListener("click", () => show(position + 1));
-  panels.set(name, { items, show });
-  show(0);
+  panels.set(name, { items, show, current: () => items[position] });
+  show(Math.max(0, items.indexOf(initialCard)));
+}
+
+function highlightCurrentRecord() {
+  const record = panels.get(activePanel)?.current();
+  timeline?.showEvent(record?.id ? Number(record.id.slice("event-".length)) : null);
 }
 
 function chooseEvent(index) {
-  if (selectedEvent !== null) {
-    const previous = eventCards.get(selectedEvent);
-    previous.dataset.selected = "false";
-    previous.querySelector(".show-on-chart").setAttribute("aria-pressed", "false");
-  }
-  selectedEvent = index;
-  if (index !== null) {
-    const current = eventCards.get(index);
-    current.dataset.selected = "true";
-    current.querySelector(".show-on-chart").setAttribute("aria-pressed", "true");
-  }
-  timeline.showEvent(index);
-  if (index !== null) openCard(index, false);
+  openCard(index, false);
+  timeline.showDetails();
+}
+
+function postSource(url) {
+  const match = /^https:\/\/(?:x|twitter)\.com\/([\w]+)\/status\/(\d+)(?:[/?#]|$)/i.exec(url);
+  return match && { handle: match[1], id: match[2] };
+}
+
+function makeActor(name, post) {
+  const actor = element("p", name, "actor");
+  if (!post) return actor;
+
+  const avatar = element("span", post.handle[0].toUpperCase(), "actor-avatar");
+  avatar.setAttribute("aria-hidden", "true");
+  const image = element("img");
+  image.alt = "";
+  image.width = image.height = 28;
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.addEventListener("error", () => image.remove(), { once: true });
+  image.src = "avatars/" + post.handle.toLowerCase() + ".webp";
+  avatar.append(image);
+  actor.prepend(avatar);
+  if (!name.includes("@")) actor.append(element("span", "@" + post.handle, "actor-handle"));
+  return actor;
 }
 
 function makeRecord(entry, index) {
@@ -131,15 +183,20 @@ function makeRecord(entry, index) {
     meta.append(date);
   }
   meta.append(element("span", localized(categoryLabels[entry.kind]), "category"));
-  article.append(meta, element("h3", localized(entry.title)), element("p", entry.actor, "actor"), element("p", localized(entry.fact)));
+  const heading = element("h4", localized(entry.title));
+  heading.tabIndex = -1;
+  const posts = entry.sources.map(([, url]) => postSource(url)).filter(Boolean);
+  const handle = entry.actor.match(/@([\w]+)/)?.[1].toLowerCase();
+  const authorPost = posts.find((post) => post.handle.toLowerCase() === handle) ?? posts[0];
+  article.append(meta, heading, makeActor(entry.actor, authorPost), element("p", localized(entry.fact)));
   const sources = element("ul", "", "sources");
   for (const [label, url] of entry.sources) {
     const item = element("li");
     item.append(link(label, url));
     sources.append(item);
   }
-  article.append(sources);
-  const archived = entry.sources.map(([, url]) => postArchive[url.match(/\/status\/(\d+)$/)?.[1]]).find(Boolean);
+  article.append(element("p", localized(["Sources", "출처", "来源"]), "source-label"), sources);
+  const archived = postArchive[authorPost?.id] ?? posts.map(({ id }) => postArchive[id]).find(Boolean);
   if (archived) {
     const details = element("details", "", "archive-details");
     const published = element("time", new Date(archived.published).toISOString().replace(".000Z", "Z"));
@@ -151,47 +208,40 @@ function makeRecord(entry, index) {
   }
   if (index !== undefined) {
     article.id = "event-" + index;
-    const button = element("button", localized(["Highlight on chart", "차트에서 강조", "在 K 线上高亮"]), "show-on-chart");
-    button.type = "button";
-    button.setAttribute("aria-pressed", "false");
-    button.addEventListener("click", () => {
-      chooseEvent(index);
-      if (matchMedia("(max-width: 980px)").matches) {
-        setMobileView("chart");
-        document.querySelector(".price-plot").focus({ preventScroll: true });
-      }
-    });
-    article.append(sdkButton(button));
     eventCards.set(index, article);
   }
   return article;
 }
 
 document.documentElement.lang = locale;
-document.title = localized([
-  "Monad Foundation & Category Labs | Potential Fraud Review",
-  "Monad 재단 및 Category Labs | 잠재적 투자 사기 검토",
-  "Monad 基金会与 Category Labs | 潜在投资欺诈核查",
-]);
-text("title", ["Monad Foundation & Category Labs", "Monad 재단 및 Category Labs", "Monad 基金会与 Category Labs"]);
+const heading = ["MON Buyback Disclosure Review", "MON 매입 공시 검토", "MON 回购披露核查"];
+document.title = localized(heading);
+text("title", heading);
 text("summary", [
-  "Public records on MON disclosures, buybacks, and potential investor fraud.",
-  "MON 공시와 매입, 잠재적 투자 사기 의혹에 관한 공개 기록입니다.",
-  "收录 MON 披露、回购与潜在投资欺诈线索的公开记录。",
+  "Public records on Category Labs’ plans to buy MON, the Monad network token.",
+  "MON은 Monad 네트워크의 토큰입니다. Category Labs가 MON 매입에 대해 무엇을 발표했고 공개 자료로 무엇을 확인할 수 있는지 살펴봅니다.",
+  "MON 是 Monad 网络的代币。这里整理 Category Labs 关于买入 MON 的公开说法，以及现有材料能确认什么。",
 ]);
-text("mobile-chart", ["Chart", "차트", "K 线"]);
-text("mobile-content", ["Evidence", "자료", "证据"]);
-text("timeline-link", ["Disclosures", "공시", "官方披露"]);
-text("creators-link", ["Creator posts", "창작자 게시물", "KOL 帖文"]);
-text("promotion-link", ["Promotions", "홍보 활동", "推广披露"]);
-text("submission-link", ["Submit evidence", "자료 제출", "提交线索"]);
-text("timeline-title", ["MON / USD", "MON / USD", "MON / USD"]);
-text("disclosure-title", ["Official disclosures and founder statements", "공식 공시와 창업자 발언", "官方披露与创始人发言"]);
-text("creators-title", ["Creator and investor posts about MON", "MON 관련 창작자 및 투자자 게시물", "KOL 与投资者关于 MON 的帖文"]);
-text("promotion-title", ["Promotions and incentives", "홍보와 인센티브", "推广与激励记录"]);
-text("official-title", ["Official U.S. reporting", "미국 공식 신고 창구", "美国官方举报入口"]);
-text("report-link", ["Report guide", "신고 안내", "举报指南"]);
-text("submission-title", ["Submit a lead", "자료 제출", "提交线索"]);
+text("brief-title", ["What the public records show", "공개 자료에서 확인할 수 있는 내용", "公开材料说了什么"]);
+text("brief-summary", [
+  "Category Labs set an $80 million cap. Actual purchases remain unconfirmed.",
+  "8,000만 달러는 Category Labs가 MON 매입에 쓸 수 있다고 밝힌 상한액입니다. 이곳의 공개 자료만으로는 실제 매입 금액을 확인하기 어렵습니다.",
+  "8,000 万美元是 Category Labs 公告中的回购金额上限。本站整理的公开材料仍无法确认实际买了多少。",
+]);
+text("records-title", ["Public records", "공개 자료", "公开记录"]);
+text("records-view", ["Public records", "공개 자료", "公开记录"]);
+text("chart-view", ["Price chart", "가격 차트", "价格图"]);
+text("timeline-link", ["Official", "공식 발언", "官方发言"]);
+text("creators-link", ["Commentary", "외부 공개 의견", "博主与投资者"]);
+text("promotion-link", ["Promotions", "홍보 활동", "推广记录"]);
+text("submission-link", ["Share a public lead", "공개 제보 공유", "分享公开线索"]);
+text("timeline-title", ["MON historical price (USD)", "MON 과거 가격 (USD)", "MON 历史价格（美元）"]);
+text("disclosure-title", ["Announcements and founder responses", "공식 발표와 창업자 답변", "官方公告与创始人回应"]);
+text("creators-title", ["Posts by creators and investors", "콘텐츠 제작자와 투자자의 게시물", "博主与投资者的帖文"]);
+text("promotion-title", ["Promotions and incentives", "홍보와 인센티브", "推广与激励计划"]);
+text("official-title", ["Official U.S. reporting", "미국 공식 신고", "美国官方举报"]);
+text("report-link", ["Prepare a regulator tip", "공식 신고 초안 작성", "准备监管举报草稿"]);
+text("submission-title", ["Share a public lead on this site", "이 사이트에 공개 제보 공유", "向本站分享公开线索"]);
 text("submission-close", ["Close", "닫기", "关闭"]);
 prependIcon(document.getElementById("report-link"), "report");
 prependIcon(document.getElementById("submission-link"), "submit");
@@ -208,56 +258,103 @@ window.addEventListener("hashchange", syncLanguageLinks);
 const disclosures = document.getElementById("disclosure-records");
 const creators = document.getElementById("creator-records");
 for (const [index, entry] of records.timeline.entries()) {
-  const item = element("ui-timeline-item");
-  item.append(element("ui-timeline-title", localized(entry.title), "sr-only"), makeRecord(entry, index));
-  (entry.kind === "commentary" ? creators : disclosures).append(item);
+  (entry.kind === "commentary" ? creators : disclosures).append(makeRecord(entry, index));
 }
-document.getElementById("promotion-records").replaceChildren(...records.promotion.map((entry) => makeRecord(entry)));
+document.getElementById("promotion-records").replaceChildren(...records.promotion.map((entry) =>
+  makeRecord(entry, entry.date ? chartEntries.indexOf(entry) : undefined)
+));
+
 for (const [code, url, name, scope] of agencies) {
   const item = element("li");
-  const card = element("a", code, "agency-card");
-  card.href = url;
-  card.setAttribute("aria-label", localized(name));
+  const card = element("a", "", "agency-card");
+  const copy = element("span");
+  const title = element("strong", localized(name), "agency-name");
+  const short = element("strong", code, "agency-code");
+  copy.append(title, short, element("span", localized(scope), "agency-scope"));
+  card.setAttribute("aria-label", localized(name) + " (" + code + ") · " + localized(scope));
   card.title = localized(scope);
-  card.dataset.variant = "outline";
+  card.href = url;
+  card.append(copy);
   prependIcon(card, code.toLowerCase());
-  item.append(sdkButton(card));
+  item.append(card);
   document.getElementById("agencies").append(item);
 }
-paginate(disclosures, "disclosures");
+
+const highlights = [
+  ["2026-01-21", "purchase", ["Potential $30M buyback", "최대 3,000만 달러 매입 가능성 발표", "宣布可能买入最多 3,000 万美元"]],
+  ["2026-04-29", "purchase", ["Raises cap to $80M", "상한을 8,000만 달러로 확대", "将上限提高至 8,000 万美元"]],
+  ["2026-11-30", "reply", ["Co-founder responds", "공동 창업자가 매입 질문에 답변", "联合创始人回应回购疑问"]],
+];
+const keyRecords = document.getElementById("key-records");
+for (const [date, kind, label] of highlights) {
+  const index = records.timeline.findIndex((entry) => entry.date === date && entry.kind === kind);
+  if (index < 0) continue;
+  const item = element("li");
+  const target = link(localized(label), "#event-" + index);
+  const stamp = element("time", dateFormat.format(new Date(date + "T00:00:00Z")));
+  stamp.dateTime = date;
+  target.prepend(stamp, " ");
+  target.addEventListener("click", () => {
+    if (location.hash === target.hash) openCard(index);
+  });
+  item.append(target);
+  keyRecords.append(item);
+}
+
+const firstPurchase = records.timeline.findIndex((entry) => entry.date === highlights[0][0] && entry.kind === highlights[0][1]);
+paginate(disclosures, "disclosures", eventCards.get(firstPurchase));
 paginate(creators, "creator-posts");
 paginate(document.getElementById("promotion-records"), "promotion");
-timeline = buildPriceTimeline(document.getElementById("price-timeline"), records.timeline, chooseEvent, openCard);
-document.getElementById("mobile-chart").addEventListener("click", () => setMobileView("chart"));
-document.getElementById("mobile-content").addEventListener("click", () => setMobileView("content"));
+timeline = buildPriceTimeline(document.getElementById("price-timeline"), chartEntries, chooseEvent, openCard);
+highlightCurrentRecord();
 
-const reviewTabs = document.getElementById("review-tabs");
-reviewTabs.addEventListener("valuechange", (event) => {
-  const value = event.detail.value;
-  for (const panel of reviewTabs.querySelectorAll("ui-tabs-panel")) {
-    panel.hidden = panel.getAttribute("value") !== value;
-  }
-});
+function activateTab(tab) {
+  const name = tab.getAttribute("aria-controls");
+  openPanel(name);
+  history.replaceState(null, "", "#" + name);
+  syncLanguageLinks();
+}
+
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener("click", () => activateTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    activateTab(tabs[next]);
+    tabs[next].focus();
+  });
+}
+
+const submissionDialog = document.getElementById("community");
+const submissionTrigger = document.getElementById("submission-link");
 let intakeLoaded = false;
-function loadIntake() {
+function openIntake() {
+  if (submissionDialog.open) return;
+  submissionDialog.showModal();
   if (intakeLoaded) return;
   intakeLoaded = true;
   renderCommunity(document.getElementById("community-form"), localeIndex);
 }
-const submissionDialog = document.getElementById("submission-dialog");
-const submissionTrigger = document.getElementById("submission-link");
-submissionDialog.addEventListener("openchange", (event) => {
-  if (event.detail.value) loadIntake();
+submissionTrigger.addEventListener("click", openIntake);
+submissionDialog.addEventListener("close", () => {
+  if (location.hash === "#community") {
+    history.replaceState(null, "", location.pathname + location.search);
+    syncLanguageLinks();
+  }
+  submissionTrigger.focus({ preventScroll: true });
 });
+
 function routePanel() {
   const name = location.hash.slice(1);
-  if (["disclosures", "creator-posts", "promotion"].includes(name)) openPanel(name);
-  if (name === "community") {
-    customElements.whenDefined("ui-dialog-trigger").then(() => {
-      if (location.hash === "#community" && document.getElementById("community").hidden) submissionTrigger.click();
-    });
+  if (panels.has(name)) {
+    openPanel(name);
+    setView("records");
   }
+  if (name === "timeline") setView("chart");
+  if (name === "community") openIntake();
+  const match = /^event-(\d+)$/.exec(name);
+  if (match && eventCards.has(Number(match[1]))) openCard(Number(match[1]));
 }
-customElements.whenDefined("ui-tabs").then(routePanel);
 routePanel();
 window.addEventListener("hashchange", routePanel);

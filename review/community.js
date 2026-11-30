@@ -4,13 +4,15 @@ const communityText = {
   login: ["Sign in to vote with GitHub", "GitHub로 로그인하여 투표", "使用 GitHub 登录投票"],
   logout: ["Sign out", "로그아웃", "退出登录"],
   loading: ["Loading community evidence…", "커뮤니티 자료 불러오는 중…", "正在加载社区线索…"],
-  unavailable: ["Evidence intake is offline.", "현재 자료 제출을 이용할 수 없습니다.", "投稿服务暂未接通。"],
+  unavailable: ["Community submissions are temporarily unavailable. Public records and the reporting guide are still accessible.", "현재 커뮤니티 제보를 이용할 수 없습니다. 공개 자료와 신고 안내는 계속 볼 수 있습니다.", "社区投稿暂不可用。你仍可查阅公开记录或准备监管举报草稿。"],
+  retry: ["Try again", "다시 시도", "重试"],
   creator: ["Creator promotion lead", "창작자 홍보 관련 제보", "KOL 推广线索"],
   evidence: ["Other evidence", "기타 자료", "其他潜在证据"],
   kind: ["Submission type", "자료 유형", "线索类型"],
   handle: ["Public X handle", "공개 X 계정", "公开 X 账号"],
   source: ["Original public source URL", "공개 원본 링크", "公开原始来源链接"],
   details: ["What does the source show?", "자료에서 어떤 사실을 확인할 수 있나요?", "这份来源说明了什么？"],
+  detailsHint: ["Describe what readers can check in the source. Use at least 12 characters.", "출처에서 확인할 수 있는 내용을 12자 이상으로 적어 주세요.", "请写明读者可以在原文核对的内容，至少 12 个字符。"],
   consent: ["I am sharing public material without private identifying information.", "개인 식별 정보가 없는 공개 자료만 공유합니다.", "我只分享公开资料，且已去除个人身份信息。"],
   publication: ["No account is needed. Your link and description appear publicly as soon as you submit.", "계정 없이 제출할 수 있습니다. 제출 즉시 링크와 설명이 공개됩니다.", "无需登录。提交后，链接和说明会立即公开。"],
   pending: ["Sending…", "제출 중…", "正在提交…"],
@@ -33,7 +35,7 @@ const communityText = {
   duplicate: ["You have already submitted this source under this type.", "같은 유형으로 이 링크를 이미 제출했습니다.", "你已在此类别提交过这个来源。"],
   limit: ["You reached today’s limit. Try again after midnight UTC.", "하루 한도에 도달했습니다. UTC 자정 이후에 다시 시도하세요.", "已达到今日上限，请在 UTC 零点后重试。"],
   invalid: ["Check the source URL and required fields.", "원본 링크와 필수 항목을 확인하세요.", "请检查来源链接和必填项。"],
-  failed: ["The action could not be completed. Reload and try again.", "작업을 완료하지 못했습니다. 새로고침 후 다시 시도하세요.", "未能完成操作。请刷新后重试。"],
+  failed: ["The action could not be completed. Please try again.", "작업을 완료하지 못했습니다. 다시 시도하세요.", "操作未完成，请重试。"],
 };
 
 async function communityRequest(action, body) {
@@ -42,7 +44,7 @@ async function communityRequest(action, body) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   };
-  const response = await fetch("/api/community?action=" + action, options);
+  const response = await fetch("/api/community?action=" + action, { ...options, signal: AbortSignal.timeout(12000) });
   if (!response.headers.get("content-type")?.includes("application/json")) throw new Error("unavailable");
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
@@ -53,14 +55,26 @@ async function renderCommunity(container, languageIndex) {
   const locale = document.documentElement.lang;
   const phrase = (key) => communityText[key][languageIndex];
   const view = document.createElement("div");
-  view.append(element("p", phrase("loading")));
+  const loading = element("p", phrase("loading"), "intake-hint");
+  loading.setAttribute("role", "status");
+  view.append(loading);
   container.replaceChildren(view);
 
   let state;
   try {
     state = await communityRequest("list");
   } catch {
-    view.replaceChildren(submissionForm(phrase, false));
+    const message = element("p", phrase("unavailable"), "intake-offline");
+    message.setAttribute("role", "status");
+    const retry = makeButton(phrase("retry"));
+    const guide = document.getElementById("report-link");
+    retry.addEventListener("click", () => {
+      renderCommunity(container, languageIndex);
+      document.getElementById("submission-close").focus();
+    });
+    const actions = element("div", "", "intake-actions");
+    actions.append(retry, link(guide.textContent, guide.href));
+    view.replaceChildren(message, actions);
     return;
   }
 
@@ -86,7 +100,7 @@ async function renderCommunity(container, languageIndex) {
         showError(error);
       }
     });
-    account.append(element("p", "@" + state.viewer.login), sdkButton(button));
+    account.append(element("p", "@" + state.viewer.login), button);
     if (!state.viewer.eligible) account.append(element("p", phrase("age")));
   }
   const leads = element("section", "", "record community-evidence");
@@ -121,14 +135,14 @@ async function renderCommunity(container, languageIndex) {
           }
         });
         button.dataset.voteId = item.id + ":" + choice;
-        votes.append(sdkButton(button));
+        votes.append(button);
       }
       card.append(votes);
       leads.append(card);
     }
   };
   renderLeads(state.records);
-  view.replaceChildren(submissionForm(phrase, true, (record) => {
+  view.replaceChildren(submissionForm(phrase, (record) => {
     renderLeads([record, ...state.records.filter((item) => item.id !== record.id)]);
   }), leads);
 
@@ -153,22 +167,8 @@ function makeButton(label, type = "button") {
 
 function field(label, control, name) {
   control.name = name;
-  if (control.type === "checkbox") {
-    const nativeLabel = element("label", label);
-    nativeLabel.append(control);
-    return nativeLabel;
-  }
-  control.setAttribute("aria-label", label);
-  const wrapper = element("ui-field", "", "form-field");
-  wrapper.append(element("ui-field-label", label));
-  const tag = { INPUT: "ui-input", TEXTAREA: "ui-textarea" }[control.tagName];
-  if (tag) {
-    const widget = element(tag);
-    widget.append(control);
-    wrapper.append(widget);
-  } else {
-    wrapper.append(control);
-  }
+  const wrapper = element("label", "", control.type === "checkbox" ? "consent" : "form-field");
+  wrapper.append(element("span", label), control);
   return wrapper;
 }
 
@@ -180,7 +180,7 @@ function requiredText(tag, min, max) {
   return input;
 }
 
-function submissionForm(phrase, enabled, onPublished) {
+function submissionForm(phrase, onPublished) {
   const form = element("form", "", "record community-form evidence-intake");
   form.method = "post";
   form.action = "/api/community?action=submit";
@@ -195,8 +195,14 @@ function submissionForm(phrase, enabled, onPublished) {
   const handleField = field(phrase("handle"), handle, "handle");
   const source = requiredText("input", 5, 600);
   source.type = "url";
+  source.placeholder = "https://…";
   const details = requiredText("textarea", 12, 2500);
   details.rows = 4;
+  const detailsField = field(phrase("details"), details, "details");
+  const detailsHint = element("small", phrase("detailsHint"));
+  detailsHint.id = "details-hint";
+  details.setAttribute("aria-describedby", detailsHint.id);
+  detailsField.append(detailsHint);
   const consent = element("input", "");
   consent.type = "checkbox";
   consent.required = true;
@@ -212,12 +218,9 @@ function submissionForm(phrase, enabled, onPublished) {
   const status = element("p", "", "community-status");
   status.setAttribute("role", "status");
   const fields = element("fieldset", "", "intake-fields");
-  fields.disabled = !enabled;
   const footer = element("div", "", "intake-actions");
-  const submitAction = sdkButton(submit);
-  submitAction.setAttribute("focusable-when-disabled", "");
-  footer.append(submitAction, status);
-  if (!enabled) form.append(element("p", phrase("unavailable"), "intake-offline"));
+  submit.className = "primary";
+  footer.append(submit, status);
   const updateKind = () => {
     handleField.hidden = kind.value !== "creator";
     handle.disabled = handleField.hidden;
@@ -226,13 +229,11 @@ function submissionForm(phrase, enabled, onPublished) {
   updateKind();
   fields.append(
     field(phrase("kind"), kind, "kind"), field(phrase("source"), source, "source"),
-    handleField, field(phrase("details"), details, "details"), hiddenField, consentLabel, footer,
+    handleField, detailsField, hiddenField, consentLabel, footer,
   );
   form.append(element("p", phrase("publication"), "intake-hint"), fields);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!enabled) return;
-    submitAction.setAttribute("disabled", "");
     submit.disabled = true;
     submit.textContent = phrase("pending");
     status.textContent = "";
@@ -248,7 +249,6 @@ function submissionForm(phrase, enabled, onPublished) {
       status.dataset.state = "error";
       status.textContent = phrase(labels[error.message] ?? "failed");
     } finally {
-      submitAction.removeAttribute("disabled");
       submit.disabled = false;
       submit.textContent = phrase("submit");
     }
@@ -265,10 +265,10 @@ function moderationForm(item, phrase, status, showError) {
   summary.rows = 3;
   form.append(element("p", "#" + item.id + " · " + phrase(item.kind)), element("p", item.handle), element("p", item.details), link(phrase("original"), item.source_url));
   if (item.status === "pending") {
-    form.append(field(phrase("publicTitle"), title, "title"), field(phrase("publicSummary"), summary, "summary"), sdkButton(makeButton(phrase("approve"), "submit")));
+    form.append(field(phrase("publicTitle"), title, "title"), field(phrase("publicSummary"), summary, "summary"), makeButton(phrase("approve"), "submit"));
   }
   const reject = makeButton(phrase(item.status === "pending" ? "reject" : "retract"));
-  form.append(sdkButton(reject));
+  form.append(reject);
 
   const decide = async (decision) => {
     for (const control of form.querySelectorAll("button")) control.disabled = true;

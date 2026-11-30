@@ -449,7 +449,7 @@ const records = {
     {
       date: "2026-11-30",
       kind: "reply",
-      actor: "James Hunsaker",
+      actor: "James Hunsaker · @_jhunsaker",
       title: ["Co-founder responds to buyback questions", "공동 창업자가 매입 관련 질문에 답변", "联合创始人回应回购疑问"],
       fact: [
         "Asked whether the $80M authorization would be used, Hunsaker said the announcement was drafted in consultation with a law firm. He expressed his view that further disclosure would typically wait until the program ended.",
@@ -478,6 +478,7 @@ const records = {
       ],
     },
     {
+      date: "2026-02-02",
       kind: "event",
       actor: "Nad.fun / Monad ecosystem",
       title: ["Moltiverse event promotion", "Moltiverse 행사 홍보", "Moltiverse 活动推广"],

@@ -3,18 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Source-linked review of potential investor fraud involving Monad Foundation, Category Labs, and public statements about MON.">
+  <meta name="description" content="Public statements and original sources about Category Labs’ MON buyback authorization and follow-up disclosures.">
   <meta name="referrer" content="no-referrer">
-  <title>Monad Foundation &amp; Category Labs | Potential Fraud Review</title>
-  <link rel="stylesheet" href="https://ui-sdk.dev/web@0.1.0-beta.20.css">
-  <link rel="stylesheet" href="style.css?v=reporting-icons">
-  <script src="https://ui-sdk.dev/web@0.1.0-beta.20.js" type="module"></script>
+  <title>MON Buyback Disclosure Review</title>
+  <link rel="stylesheet" href="style.css?v=record-highlight">
   <script src="prices.js" defer></script>
   <script src="archive.js" defer></script>
-  <script src="records.js" defer></script>
-  <script src="timeline.js?v=editorial" defer></script>
-  <script src="community.js?v=public-leads" defer></script>
-  <script src="review.js?v=reporting-icons" defer></script>
+  <script src="records.js?v=record-highlight" defer></script>
+  <script src="timeline.js?v=record-highlight" defer></script>
+  <script src="community.js?v=record-highlight" defer></script>
+  <script src="review.js?v=record-highlight" defer></script>
 </head>
 <body>
   <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -27,7 +25,7 @@
   <header class="masthead">
     <div class="wrap identity-row">
       <div class="identity">
-        <h1 id="title">Monad Foundation &amp; Category Labs</h1>
+        <h1 id="title">MON Buyback Disclosure Review</h1>
         <p id="summary"></p>
       </div>
       <div class="site-actions">
@@ -36,59 +34,62 @@
           <a href="?lang=ko" hreflang="ko" lang="ko">한국어</a>
           <a href="?lang=zh-CN" hreflang="zh-CN" lang="zh-CN">简体中文</a>
         </nav>
-        <ui-button class="github-button"><a data-variant="outline" href="https://github.com/StillGmonad/mon-buyback-disclosure">GitHub</a></ui-button>
+        <a class="button github-button" href="https://github.com/StillGmonad/mon-buyback-disclosure">GitHub</a>
       </div>
     </div>
   </header>
-  <section class="wrap home-actions" id="reporting" aria-labelledby="official-title">
-    <h2 id="official-title">Official U.S. reporting</h2>
-    <ul id="agencies" class="agency-grid"></ul>
-    <div class="home-action-controls">
-      <a id="report-link" href="https://stillgmonad.github.io/mon-buyback-disclosure/"></a>
-      <ui-dialog id="submission-dialog">
-        <ui-dialog-trigger><button id="submission-link" type="button" data-variant="solid"></button></ui-dialog-trigger>
-        <ui-dialog-backdrop hidden></ui-dialog-backdrop>
-        <ui-dialog-content id="community" class="submission-dialog" initial-focus="content" hidden>
-          <div class="submission-dialog-head">
-            <ui-dialog-title id="submission-title"></ui-dialog-title>
-            <ui-dialog-close><button id="submission-close" type="button"></button></ui-dialog-close>
-          </div>
-          <div id="community-form"></div>
-        </ui-dialog-content>
-      </ui-dialog>
-    </div>
-  </section>
-  <main class="wrap workstation" data-mobile-view="chart">
-    <nav class="mobile-views" aria-label="Workspace view">
-      <ui-button><button id="mobile-chart" type="button" aria-pressed="true" aria-controls="timeline"></button></ui-button>
-      <ui-button><button id="mobile-content" type="button" aria-pressed="false" aria-controls="content-pane"></button></ui-button>
-    </nav>
-    <section class="screen-chart" id="timeline" aria-labelledby="timeline-title">
-      <h2 id="timeline-title"></h2>
-      <div id="price-timeline"></div>
-      <noscript><a href="https://github.com/StillGmonad/mon-buyback-disclosure">Read the source materials on GitHub</a>.</noscript>
+  <main class="wrap">
+    <section class="home-actions" id="reporting" aria-labelledby="official-title">
+      <h2 id="official-title">Official U.S. reporting</h2>
+      <ul id="agencies" class="agency-grid"></ul>
+      <div class="home-action-controls">
+        <a id="report-link" class="button" href="https://stillgmonad.github.io/mon-buyback-disclosure/"></a>
+        <button id="submission-link" class="primary" type="button" aria-haspopup="dialog" aria-controls="community"></button>
+      </div>
     </section>
-    <section class="screen-content" id="content-pane" aria-label="Evidence records">
-      <ui-tabs id="review-tabs" default-value="disclosures">
-        <ui-tabs-list class="review-tab-list" aria-label="Evidence sections">
-          <ui-tabs-tab value="disclosures"><button id="timeline-link" type="button"></button></ui-tabs-tab>
-          <ui-tabs-tab value="creator-posts"><button id="creators-link" type="button"></button></ui-tabs-tab>
-          <ui-tabs-tab value="promotion"><button id="promotion-link" type="button"></button></ui-tabs-tab>
-        </ui-tabs-list>
-        <ui-tabs-panel value="disclosures" class="review-panel">
-          <h2 id="disclosure-title"></h2>
-          <ui-timeline id="disclosure-records" class="screen-records" orientation="horizontal" loop="false" aria-labelledby="disclosure-title"></ui-timeline>
-        </ui-tabs-panel>
-        <ui-tabs-panel value="creator-posts" class="review-panel" hidden>
-          <h2 id="creators-title"></h2>
-          <ui-timeline id="creator-records" class="screen-records" orientation="horizontal" loop="false" aria-labelledby="creators-title"></ui-timeline>
-        </ui-tabs-panel>
-        <ui-tabs-panel value="promotion" class="review-panel" hidden>
-          <h2 id="promotion-title"></h2>
+    <div class="workstation" data-view="records">
+      <div class="view-switch" role="group" aria-labelledby="records-title timeline-title">
+        <button id="records-view" type="button" aria-controls="content-pane" aria-pressed="true"></button>
+        <button id="chart-view" type="button" aria-controls="timeline" aria-pressed="false"></button>
+      </div>
+      <section class="screen-content" id="content-pane" aria-labelledby="records-title">
+        <h2 id="records-title"></h2>
+        <div class="review-tab-list" role="tablist" aria-labelledby="records-title">
+          <button id="timeline-link" type="button" role="tab" aria-controls="disclosures" aria-selected="true"></button>
+          <button id="creators-link" type="button" role="tab" aria-controls="creator-posts" aria-selected="false" tabindex="-1"></button>
+          <button id="promotion-link" type="button" role="tab" aria-controls="promotion" aria-selected="false" tabindex="-1"></button>
+        </div>
+        <div id="disclosures" role="tabpanel" aria-labelledby="timeline-link" class="review-panel">
+          <h3 id="disclosure-title"></h3>
+          <div id="disclosure-records" class="screen-records"></div>
+        </div>
+        <div id="creator-posts" role="tabpanel" aria-labelledby="creators-link" class="review-panel" hidden>
+          <h3 id="creators-title"></h3>
+          <div id="creator-records" class="screen-records"></div>
+        </div>
+        <div id="promotion" role="tabpanel" aria-labelledby="promotion-link" class="review-panel" hidden>
+          <h3 id="promotion-title"></h3>
           <div id="promotion-records" class="screen-records"></div>
-        </ui-tabs-panel>
-      </ui-tabs>
+        </div>
+      </section>
+      <section class="screen-chart" id="timeline" aria-labelledby="timeline-title">
+        <h2 id="timeline-title"></h2>
+        <div id="price-timeline"></div>
+      </section>
+    </div>
+    <section class="brief" aria-labelledby="brief-title">
+      <h2 id="brief-title"></h2>
+      <p id="brief-summary"></p>
+      <ol id="key-records"></ol>
     </section>
+    <noscript><p><a href="https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/docs/evidence.md">Read the public records and original sources</a>.</p></noscript>
   </main>
+  <dialog id="community" class="submission-dialog" aria-labelledby="submission-title">
+    <div class="submission-dialog-head">
+      <h2 id="submission-title"></h2>
+      <form method="dialog"><button id="submission-close" type="submit" autofocus></button></form>
+    </div>
+    <div id="community-form"></div>
+  </dialog>
 </body>
 </html>
