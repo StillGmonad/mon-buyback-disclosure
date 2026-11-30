@@ -32,4 +32,4 @@ https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.zh-CN.md
 
 ## 分享公开线索或提问
 
-到 [GitHub Issues](https://github.com/StillGmonad/mon-buyback-disclosure/issues/new/choose) 分享公开来源、勘误或提问。交易明细、身份资料和未公开证据，请通过监管机构官网或自己的律师提交。 [贡献规则](CONTRIBUTING.zh-CN.md)
+通过[网页投稿入口](https://stillgmonad.github.io/mon-buyback-disclosure/review/?lang=zh-CN#community)提交公开链接或勘误，材料进入私有审核队列。个人交易明细、身份资料和未公开证据请直接交给监管机构或律师。

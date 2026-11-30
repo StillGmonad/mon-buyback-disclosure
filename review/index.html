@@ -7,7 +7,11 @@
   <meta name="referrer" content="no-referrer">
   <title>MON Disclosure Review</title>
   <link rel="stylesheet" href="style.css">
+  <script src="https://ui-sdk.dev/web@0.1.0-beta.20/timeline.js" type="module"></script>
+  <script src="prices.js" defer></script>
+  <script src="archive.js" defer></script>
   <script src="records.js" defer></script>
+  <script src="timeline.js" defer></script>
   <script src="community.js" defer></script>
   <script src="review.js" defer></script>
 </head>
@@ -39,6 +43,7 @@
       <section id="content" aria-labelledby="section-title">
         <h2 id="section-title"></h2>
         <p id="section-summary"></p>
+        <div id="price-timeline" hidden></div>
         <div id="records"></div>
         <div id="community" hidden></div>
         <noscript><p>JavaScript is required to switch languages and browse this page. <a href="https://github.com/StillGmonad/mon-buyback-disclosure">Read the source materials on GitHub</a>.</p></noscript>
@@ -48,7 +53,7 @@
           <h2 id="help-title"></h2>
           <p id="help-copy"></p>
           <a id="report-link" class="primary" href="https://stillgmonad.github.io/mon-buyback-disclosure/"></a>
-          <a id="source-link" href="https://github.com/StillGmonad/mon-buyback-disclosure/issues/new/choose"></a>
+          <a id="source-link" href="#community"></a>
         </section>
         <section class="help official" aria-labelledby="official-title">
           <h2 id="official-title"></h2>

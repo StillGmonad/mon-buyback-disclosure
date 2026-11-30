@@ -30,3 +30,14 @@ CREATE TABLE IF NOT EXISTS daily_limits (
   used integer NOT NULL DEFAULT 1,
   PRIMARY KEY (day, account_id, action)
 );
+
+ALTER TABLE submissions ALTER COLUMN author_id DROP NOT NULL;
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS dedupe_key text;
+CREATE UNIQUE INDEX IF NOT EXISTS submissions_dedupe_key ON submissions (dedupe_key);
+
+CREATE TABLE IF NOT EXISTS submission_limits (
+  day date NOT NULL,
+  visitor text NOT NULL,
+  used integer NOT NULL DEFAULT 1,
+  PRIMARY KEY (day, visitor)
+);

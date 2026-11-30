@@ -32,4 +32,4 @@ https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.md
 
 ## Share public sources or ask a question
 
-Use [GitHub Issues](https://github.com/StillGmonad/mon-buyback-disclosure/issues/new/choose) for public sources, corrections, or questions. Keep identifying information, account records, and nonpublic evidence for the regulator or your attorney. See the [contribution guide](CONTRIBUTING.md).
+Submit public links or corrections directly through the [website’s submission tab](https://stillgmonad.github.io/mon-buyback-disclosure/review/#community). The website sends entries to a private review queue. Keep identifying information, account records, and nonpublic evidence for the regulator or your attorney.

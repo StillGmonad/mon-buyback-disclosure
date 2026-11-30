@@ -32,4 +32,4 @@ https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.ko.md
 
 ## 공개 자료를 공유하거나 질문하기
 
-[GitHub Issues](https://github.com/StillGmonad/mon-buyback-disclosure/issues/new/choose)에서 공개 출처와 정정 사항을 공유하거나 질문할 수 있습니다. 개인을 식별할 수 있는 정보, 거래내역, 비공개 자료는 해당 기관이나 본인의 변호사에게 직접 전달하세요. [기여 안내](CONTRIBUTING.ko.md)
+[웹사이트 자료 제출 탭](https://stillgmonad.github.io/mon-buyback-disclosure/review/?lang=ko#community)에서 공개 링크와 정정을 제출하세요. 운영진이 비공개로 검토합니다. 개인정보 및 비공개 자료는 담당 기관 또는 본인의 변호사에게 직접 전달하세요.

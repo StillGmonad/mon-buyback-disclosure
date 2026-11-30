@@ -9,12 +9,11 @@ const githubHeaders = { Accept: "application/json", "User-Agent": "mon-disclosur
 
 export function config() {
   const { SITE_ORIGIN, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_SECRET, DATABASE_URL, MODERATOR_GITHUB_ID } = process.env;
-  if (!SITE_ORIGIN || !GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET || !DATABASE_URL ||
-      !SESSION_SECRET || SESSION_SECRET.length < 32 || !/^\d+$/.test(MODERATOR_GITHUB_ID ?? "")) return null;
+  if (!SITE_ORIGIN || !DATABASE_URL || !SESSION_SECRET || SESSION_SECRET.length < 32) return null;
   try {
     const site = new URL(SITE_ORIGIN);
     if (site.protocol !== "https:" || site.origin !== SITE_ORIGIN) return null;
-    return { site: site.origin, clientId: GITHUB_CLIENT_ID, clientSecret: GITHUB_CLIENT_SECRET, secret: SESSION_SECRET, database: DATABASE_URL, moderator: MODERATOR_GITHUB_ID };
+    return { site: site.origin, clientId: GITHUB_CLIENT_ID, clientSecret: GITHUB_CLIENT_SECRET, secret: SESSION_SECRET, database: DATABASE_URL, moderator: MODERATOR_GITHUB_ID, loginEnabled: Boolean(GITHUB_CLIENT_ID && GITHUB_CLIENT_SECRET) };
   } catch {
     return null;
   }

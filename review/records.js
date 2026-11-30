@@ -4,21 +4,21 @@
 const records = {
   timeline: [
     {
-      date: "2025-11-17",
-      kind: "sale",
-      actor: "MF Services (BVI) Ltd.",
-      title: ["MON public sale opens", "MON 공개 판매 시작", "MON 公开销售开始"],
+      date: "2025-11-24",
+      kind: "official",
+      actor: "@monad",
+      title: ["Monad announces MON exchange listings", "Monad가 MON 거래소 상장을 공지", "Monad 公布 MON 上市交易平台"],
       fact: [
-        "The Coinbase sale disclosure lists a price of $0.025 per MON, up to 7.5 billion tokens and separate lock-up and vesting terms for team and investor allocations.",
-        "Coinbase 판매 설명서는 MON당 0.025달러, 최대 75억 개의 판매 한도, 팀과 투자자 물량에 적용되는 별도 락업·베스팅 조건을 명시했습니다.",
-        "Coinbase 公开销售文件列出每枚 0.025 美元、最多 75 亿枚 MON，并说明团队和投资者份额适用不同的锁定及归属条件。",
+        "The official account announced where MON was listed on mainnet launch day.",
+        "공식 계정은 메인넷 출시일에 MON이 상장된 거래소를 공개했습니다.",
+        "主网上线当天，官方账号公布了 MON 的上市交易平台。",
       ],
       question: [
-        "Which terms were shown to buyers at the point of purchase, and did later summaries preserve those qualifications?",
-        "실제 구매 시 어떤 조건이 표시됐고, 이후의 설명도 그 조건을 전달했나요?",
-        "购买时投资者实际看到了哪些条款？后续宣传是否保留了这些条件？",
+        "The post advertised trading availability. It did not make a price or return commitment.",
+        "게시물은 거래 가능 여부를 안내했으며 가격이나 수익을 약속하지 않았습니다.",
+        "帖子告知了交易渠道，没有承诺价格或回报。",
       ],
-      sources: [["Coinbase · MON disclosure (PDF)", "https://static-assets.coinbase.com/raise/cb_token_sales_monad_disclosure.pdf"]],
+      sources: [["Monad · X", "https://x.com/monad/status/1993035447665410308"]],
     },
     {
       date: "2026-01-21",
@@ -72,6 +72,40 @@ const records = {
       sources: [["Monad Foundation · program results", "https://monad.xyz/blog/early-investor-liquidity-program"]],
     },
     {
+      date: "2026-11-21",
+      kind: "commentary",
+      actor: "Paul Warren · @papabun",
+      title: ["Post suggests a buying window after unlock", "락업 해제 후 매수 시점을 제안한 게시물", "帖文建议在解锁后关注买入时机"],
+      fact: [
+        "The author said that for someone with a positive long-term MON thesis, the two weeks after unlock could be a historical buying window. He added that calling the bottom is hard.",
+        "작성자는 MON의 장기 전망을 긍정적으로 보는 사람에게 락업 해제 후 약 2주가 과거 사례상 매수 구간일 수 있다고 말했습니다. 바닥을 판단하기 어렵다는 점도 덧붙였습니다.",
+        "作者认为，如果长期看好 MON，解锁后约两周可能是历史上值得关注的买入区间，并提醒底部难以判断。",
+      ],
+      question: [
+        "This is a public trading opinion. The post does not establish any payment by Monad.",
+        "공개 거래 의견입니다. 게시물에서 Monad의 보수 지급은 확인되지 않습니다.",
+        "这是一项公开的交易观点。帖文本身无法证实 Monad 曾向作者付款。",
+      ],
+      sources: [["Paul Warren · X", "https://x.com/papabun/status/2124042580409397704"]],
+    },
+    {
+      date: "2026-11-21",
+      kind: "commentary",
+      actor: "MONKEY · @MonkeHQ",
+      title: ["Post weighs the unlock against potential purchases", "락업 해제와 잠재적 매입을 비교한 게시물", "帖文对照解锁规模和潜在回购"],
+      fact: [
+        "The post argued that unlocks need not turn into sell orders and explicitly cautioned that Category Labs could make no purchases under its $80M authorization.",
+        "게시물은 해제가 매도 주문으로 이어질 필요는 없으며 Category Labs가 8,000만 달러 승인에도 아무것도 매입하지 않을 수 있다고 명시했습니다.",
+        "帖文认为解锁不一定会变成卖单，并明确提示 Category Labs 在 8,000 万美元授权下仍可能一笔未买。",
+      ],
+      question: [
+        "The post makes a market argument and preserves the discretionary nature of purchases.",
+        "게시물은 시장 전망을 제시하면서 매입이 재량에 달렸다는 조건을 전달합니다.",
+        "这是一种市场判断，转述保留了回购可酌情执行的条件。",
+      ],
+      sources: [["MONKEY · X", "https://x.com/MonkeHQ/status/2124277203726713306"]],
+    },
+    {
       date: "2026-11-24",
       kind: "sale",
       actor: "Monad tokenomics",
@@ -90,6 +124,40 @@ const records = {
         ["Monad · tokenomics", "https://monad.xyz/blog/mon-tokenomics-overview"],
         ["Token holder report · Q3 2026", "https://app.blockworks.com/report/monad-token-holder-report-q3-2026"],
       ],
+    },
+    {
+      date: "2026-11-24",
+      kind: "reply",
+      actor: "Keone Hon · @keoneHD",
+      title: ["Keone Hon publishes mainnet anniversary update", "Keone Hon이 메인넷 1주년 글을 게시", "Keone Hon 发布主网一周年回顾"],
+      fact: [
+        "The article reviewed Monad’s technical development and reliability at the first anniversary of mainnet.",
+        "메인넷 출시 1주년을 맞아 Monad 기술 개발과 안정성을 돌아봤습니다.",
+        "文章在主网上线一周年回顾了 Monad 的技术开发与稳定性。",
+      ],
+      question: [
+        "The article supplies launch-anniversary context. It does not disclose an actual buyback amount.",
+        "메인넷 기념일의 맥락을 제공합니다. 실제 매입액은 공개하지 않습니다.",
+        "这篇文章提供了主网周年的背景，没有披露实际回购金额。",
+      ],
+      sources: [["Keone Hon · X", "https://x.com/keoneHD/status/2125141989880414619"]],
+    },
+    {
+      date: "2026-11-24",
+      kind: "commentary",
+      actor: "@eyobnad",
+      title: ["Post frames MON as a long-term opportunity", "MON의 장기 투자 기회를 언급한 게시물", "帖文看好 MON 的长期机会"],
+      fact: [
+        "The author described MON near $0.0098 as a long-term opportunity and said they wished they had capital to invest.",
+        "작성자는 0.0098달러 부근의 MON을 장기 기회로 평가하며 투자할 자금이 있었으면 좋겠다고 말했습니다.",
+        "作者把约 0.0098 美元的 MON 描述为长期机会，并表示希望自己有资金投资。",
+      ],
+      question: [
+        "This is bullish commentary. The source does not establish that either Monad entity paid for it.",
+        "낙관적 의견입니다. 어느 Monad 관련 법인이 보수를 지급했다는 사실은 이 자료로 확인되지 않습니다.",
+        "这是看多评论。该来源不能证实 Monad 任何相关实体为此付费。",
+      ],
+      sources: [["eyobnad · X", "https://x.com/eyobnad/status/2125306632372731931"]],
     },
     {
       date: "2026-11-30",

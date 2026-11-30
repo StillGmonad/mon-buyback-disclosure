@@ -1,3 +1,5 @@
+import { createHash, createHmac } from "node:crypto";
+import { isIP } from "node:net";
 import { neon } from "@neondatabase/serverless";
 import { config, finishLogin, identify, login, logout } from "../server/auth.js";
 
@@ -57,16 +59,26 @@ async function list(sql, viewer) {
     ORDER BY s.reviewed_at DESC, s.id DESC LIMIT 100`;
 }
 
-async function submit(sql, user, data, res) {
+async function submit(sql, viewer, data, req, settings, res) {
   const { kind } = data;
   const handle = kind === "creator" ? str(data.handle, 2, 80) : "";
   const details = str(data.details, 30, 2500);
   const source = parseSource(data.source);
   if (!["creator", "evidence"].includes(kind) || handle === null || (kind === "creator" && !/^@?[A-Za-z0-9_]{1,30}$/.test(handle)) || !details || !source || data.consent !== true) return fail(res, 400, "invalid");
-  if (!await claim(sql, user.id, "submit", 3)) return fail(res, 429, "limit");
-  const rows = await sql`INSERT INTO submissions (author_id,kind,handle,source_url,details)
-    VALUES (${user.id},${kind},${handle},${source},${details})
-    ON CONFLICT (author_id,kind,source_url) DO NOTHING RETURNING id::text`;
+  if (data.website) return fail(res, 400, "invalid");
+  const address = req.headers["x-vercel-forwarded-for"];
+  if (typeof address !== "string" || !isIP(address)) return fail(res, 503, "temporarily_unavailable");
+  const today = new Date().toISOString().slice(0, 10);
+  const fingerprint = createHmac("sha256", settings.secret).update(today + ":" + address).digest("hex");
+  const key = createHash("sha256").update(JSON.stringify([kind, handle.toLowerCase(), source, details])).digest("hex");
+  const rate = await sql`INSERT INTO submission_limits(day,visitor)
+    VALUES ((now() AT TIME ZONE 'UTC')::date,${fingerprint})
+    ON CONFLICT (day,visitor) DO UPDATE SET used = submission_limits.used + 1
+    WHERE submission_limits.used < 3 RETURNING used`;
+  if (!rate.length) return fail(res, 429, "limit");
+  const rows = await sql`INSERT INTO submissions (author_id,kind,handle,source_url,details,dedupe_key)
+    VALUES (${viewer?.id ?? null},${kind},${handle},${source},${details},${key})
+    ON CONFLICT DO NOTHING RETURNING id::text`;
   if (!rows.length) return fail(res, 409, "duplicate");
   return res.status(201).json({ id: rows[0].id });
 }
@@ -112,14 +124,19 @@ export default async function handler(req, res) {
   if (req.method !== (readOnly ? "GET" : "POST")) return fail(res, 405, "method");
   if (!readOnly && req.headers.origin !== settings.site) return fail(res, 403, "origin");
   try {
-    if (action === "login") return login(req, res, settings);
-    if (action === "callback") return await finishLogin(req, res, settings);
+    if (action === "login") return settings.loginEnabled ? login(req, res, settings) : fail(res, 503, "unconfigured");
+    if (action === "callback") return settings.loginEnabled ? await finishLogin(req, res, settings) : fail(res, 503, "unconfigured");
     if (action === "logout") return logout(res);
     const viewer = identify(req, settings);
     const sql = neon(settings.database);
     const eligible = Boolean(viewer && (viewer.moderator || Date.now() - Date.parse(viewer.created) >= oneWeek));
     if (action === "list") {
-      return res.status(200).json({ records: await list(sql, viewer), viewer: viewer ? { login: viewer.login, moderator: viewer.moderator, eligible } : null });
+      return res.status(200).json({ records: await list(sql, viewer), loginEnabled: settings.loginEnabled, viewer: viewer ? { login: viewer.login, moderator: viewer.moderator, eligible } : null });
+    }
+    if (action === "submit") {
+      const data = req.body;
+      if (!req.headers["content-type"]?.startsWith("application/json") || !data || typeof data !== "object" || Array.isArray(data)) return fail(res, 400, "invalid");
+      return await submit(sql, viewer, data, req, settings, res);
     }
     if (!viewer) return fail(res, 401, "signin");
     if (["queue", "moderate"].includes(action) && !viewer.moderator) return fail(res, 403, "forbidden");
@@ -132,7 +149,6 @@ export default async function handler(req, res) {
     if (!req.headers["content-type"]?.startsWith("application/json")) return fail(res, 415, "invalid");
     const data = req.body;
     if (!data || typeof data !== "object" || Array.isArray(data)) return fail(res, 400, "invalid");
-    if (action === "submit") return await submit(sql, viewer, data, res);
     if (action === "vote") return await vote(sql, viewer, data, res);
     return await moderate(sql, data, res);
   } catch {

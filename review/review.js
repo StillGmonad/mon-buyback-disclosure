@@ -8,6 +8,8 @@ const localized = (values) => values[localeIndex];
 const text = (id, values) => { document.getElementById(id).textContent = localized(values); };
 const categoryLabels = {
   sale: ["Supply disclosure", "공급 공시", "供应披露"],
+  official: ["Official update", "공식 발표", "官方动态"],
+  commentary: ["Market commentary", "시장 의견", "市场评论"],
   purchase: ["Open-market purchases", "공개시장 매입", "公开市场购买"],
   foundation: ["Foundation program", "재단 프로그램", "基金会计划"],
   reply: ["Public response", "공개 답변", "公开回应"],
@@ -50,7 +52,7 @@ const agencyLinks = [
   ["CFTC", "https://www.cftc.gov/complaint", ["Commodity fraud or manipulation", "상품 거래 사기·시세조종", "商品市场欺诈或操纵"]],
 ];
 
-function element(tag, content, className) {
+function element(tag, content = "", className) {
   const node = document.createElement(tag);
   node.textContent = content;
   if (className) node.className = className;
@@ -87,6 +89,15 @@ function makeRecord(entry) {
     sources.append(item);
   }
   article.append(sources);
+  const archived = entry.sources.map(([, url]) => postArchive[url.match(/\/status\/(\d+)$/)?.[1]]).find(Boolean);
+  if (archived) {
+    const details = element("details", "", "archive-details");
+    const recorded = new Date(archived.captured).toISOString().slice(0, 10);
+    const quote = element("blockquote", archived.excerpt);
+    const archiveLabel = localized(["Archived excerpt", "보관된 발췌", "已存档摘录"]);
+    details.append(element("summary", archiveLabel), quote, element("p", "@" + archived.handle + " · " + recorded));
+    article.append(details);
+  }
   return article;
 }
 
@@ -106,13 +117,38 @@ function renderSection() {
   const container = document.getElementById("records");
   const community = document.getElementById("community");
   community.hidden = section !== "community";
+  const graph = document.getElementById("price-timeline");
+  graph.hidden = section !== "timeline";
   container.hidden = section === "community";
   if (section === "community") {
     renderCommunity(community, localeIndex);
     return;
   }
   container.className = section;
-  container.replaceChildren(...records[section].map(makeRecord));
+  if (section === "timeline") {
+    const cards = element("ui-timeline");
+    cards.id = "event-list";
+    cards.setAttribute("orientation", "horizontal");
+    cards.setAttribute("loop", "false");
+    cards.setAttribute("aria-label", localized(sections.timeline.title));
+    for (const [index, entry] of records.timeline.entries()) {
+      const card = element("ui-timeline-item");
+      card.id = "event-" + index;
+      const title = element("ui-timeline-title", localized(entry.title), "sr-only");
+      card.append(title, makeRecord(entry));
+      cards.append(card);
+    }
+    container.replaceChildren(cards);
+    buildPriceTimeline(graph, records.timeline, (index) => {
+      const card = document.getElementById("event-" + index);
+      if (!card) return;
+      card.scrollIntoView({ block: "nearest", inline: "center" });
+      const source = card.querySelector(".sources a");
+      source?.focus({ preventScroll: true });
+    });
+  } else {
+    container.replaceChildren(...records[section].map(makeRecord));
+  }
   if (section === "promotion") {
     const guidance = element("p", "", "guidance");
     guidance.append(link(localized([
@@ -132,18 +168,18 @@ text("summary", [
   "MON 매입 관련 발표로 투자자가 오해할 여지가 있었나요? 발표 원문과 조건, 공개된 홍보 인센티브를 확인하세요.",
   "MON 回购相关陈述是否可能误导投资者？从原始公告、适用条件和公开推广激励查起。",
 ]);
-text("cutoff", ["Sources reviewed through Nov 30, 2026", "2026년 11월 30일까지 검토", "材料核对截至 2026 年 11 月 30 日"]);
+text("cutoff", ["Daily MON/USD · UTC", "MON/USD 일별 · UTC", "MON/USD 日线 · UTC"]);
 text("timeline-tab", sections.timeline.tab);
 text("promotion-tab", sections.promotion.tab);
 text("community-tab", sections.community.tab);
 text("help-title", ["Have a source or concern?", "자료나 우려 사항이 있나요?", "有线索或疑虑？"]);
 text("help-copy", [
-  "Share a verifiable public source or prepare a private submission to an appropriate agency.",
+  "Submit a public source for private review, or prepare a report for the appropriate agency.",
   "검증 가능한 공개 자료를 공유하거나 관할 기관에 비공개로 제출할 신고서를 준비하세요.",
   "可以分享可核验的公开资料，或准备私下向适用的监管机构提交。",
 ]);
 text("report-link", ["Prepare a report", "신고서 작성", "准备举报草稿"]);
-text("source-link", ["Share a source or correction", "공개 출처 또는 정정 공유", "分享公开来源或勘误"]);
+text("source-link", ["Submit a lead", "자료 제출", "提交线索"]);
 text("official-title", ["Official U.S. reporting", "미국 공식 신고 창구", "美国官方举报入口"]);
 document.getElementById("report-link").href += { en: "", ko: "ko.html", "zh-CN": "zh-CN.html" }[locale];
 document.querySelector('.languages a[hreflang="' + locale + '"]').setAttribute("aria-current", "page");

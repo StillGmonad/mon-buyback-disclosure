@@ -94,3 +94,41 @@ h3 { margin: 10px 0 1px; line-height: 1.28; font-size: 1.27rem; }
 #community .moderation-item { border-top: 1px solid var(--rule); padding-top: 12px; }
 .vote-buttons, .moderation-item button + button { margin-top: 8px; }
 .vote-buttons button + button, .moderation-item button + button { margin-left: 8px; }
+
+.layout { grid-template-columns: minmax(0, 1fr) minmax(200px, 245px); gap: 26px; }
+#price-timeline { padding: 14px; border: 1px solid var(--rule); border-radius: 8px; background: white; margin: 0 0 18px; }
+.chart-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chart-toolbar button {
+  min-height: 44px; min-width: 44px; padding: 4px 10px; border: 1px solid var(--rule);
+  border-radius: 5px; background: #f7f9fc; color: #19375e; font: inherit; font-weight: 650; cursor: pointer;
+}
+.chart-toolbar button:disabled { opacity: .5; cursor: default; }
+.chart-range { margin-left: auto; font-size: .85rem; color: var(--muted); }
+.chart-readout { display: block; min-height: 1.5em; margin-top: 9px; color: #173d79; font-weight: 700; font-size: .92rem; }
+.price-plot { position: relative; height: 252px; touch-action: pan-y; cursor: grab; user-select: none; }
+.price-plot:active { cursor: grabbing; }
+.price-plot canvas { width: 100%; height: 252px; display: block; }
+.price-markers { position: absolute; inset: 0; pointer-events: none; }
+.event-pin { position: absolute; top: 0; transform: translateX(-50%); min-height: 36px; min-width: 36px; border: 1px solid #ccd7e9; border-radius: 50%; color: #1848a1; background: #fff; cursor: pointer; pointer-events: auto; font: 700 .86rem system-ui; box-shadow: 0 1px 3px #24334b26; }
+.price-plot:focus-visible, .event-pin:focus-visible, .chart-toolbar button:focus-visible { outline: 3px solid #dd8b21; outline-offset: 2px; }
+.chart-help, .chart-credit { font-size: .85rem; color: var(--muted); }
+.chart-credit { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; }
+#records.timeline { border-left: none; margin: 0; padding: 0; }
+#event-list { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 3px 10px; }
+#event-list ui-timeline-item { display: block; flex: 0 0 min(360px, 86%); scroll-snap-align: start; }
+#event-list .record { margin: 0; height: 100%; }
+#event-list .record::before { content: none; }
+.archive-details { margin-top: 10px; font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
+.archive-details summary { cursor: pointer; color: var(--blue); }
+.archive-details blockquote { margin: 6px 0; padding-left: 8px; border-left: 2px solid var(--rule); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 850px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 530px) {
+  #price-timeline { padding: 10px; }
+  .chart-range { width: 100%; margin-left: 0; padding-top: 1px; }
+  .tabs { gap: 12px; }
+  .tabs a { min-height: 44px; font-size: .9rem; }
+}
+.layout > section, #records { min-width: 0; }
+#event-list { position: relative; max-width: 100%; overscroll-behavior-inline: contain; }
+#event-list ui-timeline-item { position: relative; min-width: 0; }

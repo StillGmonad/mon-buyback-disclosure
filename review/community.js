@@ -10,7 +10,7 @@ const communityText = {
   kind: ["Submission type", "자료 유형", "线索类型"],
   handle: ["Public X handle", "공개 X 계정", "公开 X 账号"],
   source: ["Original public source URL", "공개 원본 링크", "公开原始来源链接"],
-  details: ["What the source shows and what remains uncertain", "자료로 확인되는 사항과 아직 불확실한 점", "来源支持什么事实，还有什么待核查"],
+  details: ["What the source shows, including any short relevant quote", "자료로 확인되는 사항과 아직 불확실한 점", "来源支持什么事实，还有什么待核查"],
   consent: ["I am submitting public material and have excluded private identifying information.", "공개 자료만 제출하며 개인 식별 정보는 제외했습니다.", "我提交的是公开材料，且已去除个人身份资料。"],
   private: ["Only moderators see your raw submission. Keep private evidence and personal records for regulators or your lawyer.", "원본 제출 내용은 운영진만 봅니다. 비공개 증거와 개인 기록은 감독기관이나 변호사에게 직접 전달하세요.", "仅审核者能看到原始投稿。私密证据及个人交易记录请交给监管机构或律师。"],
   submit: ["Send for review", "검토 요청", "提交审核"],
@@ -27,7 +27,7 @@ const communityText = {
   reject: ["Reject", "반려", "驳回"],
   retract: ["Unpublish", "공개 취소", "撤下"],
   reviewed: ["Moderation decision saved.", "검토 결과를 저장했습니다.", "已保存审核决定。"],
-  age: ["GitHub accounts must be at least 7 days old to submit or vote.", "자료 제출과 투표에는 개설 7일 이상인 GitHub 계정이 필요합니다.", "投稿或投票需要注册满 7 天的 GitHub 账号。"],
+  age: ["GitHub accounts must be at least 7 days old to vote.", "투표에는 개설 7일 이상인 GitHub 계정이 필요합니다.", "投票需要注册满 7 天的 GitHub 账号。"],
   duplicate: ["You have already submitted this source under this type.", "같은 유형으로 이 링크를 이미 제출했습니다.", "你已在此类别提交过这个来源。"],
   limit: ["You reached today’s limit. Try again after midnight UTC.", "하루 한도에 도달했습니다. UTC 자정 이후에 다시 시도하세요.", "已达到今日上限，请在 UTC 零点后重试。"],
   invalid: ["Check the source URL and required fields.", "원본 링크와 필수 항목을 확인하세요.", "请检查来源链接和必填项。"],
@@ -72,10 +72,10 @@ async function renderCommunity(container, languageIndex) {
 
   const loginUrl = "/api/community?action=login&lang=" + encodeURIComponent(locale);
   const account = element("div", "", "record");
-  if (!state.viewer) {
+  if (!state.viewer && state.loginEnabled) {
     account.append(link(phrase("login"), loginUrl));
     if (new URLSearchParams(location.search).has("login")) status.textContent = phrase("failed");
-  } else {
+  } else if (state.viewer) {
     const button = makeButton(phrase("logout"));
     button.addEventListener("click", async () => {
       try {
@@ -88,11 +88,8 @@ async function renderCommunity(container, languageIndex) {
     account.append(element("p", "@" + state.viewer.login), button);
     if (!state.viewer.eligible) account.append(element("p", phrase("age")));
   }
-  view.append(account);
-
-  if (state.viewer?.eligible) {
-    view.append(submissionForm(phrase, status, showError));
-  }
+  view.append(submissionForm(phrase, status, showError));
+  if (account.children.length) view.append(account);
   const approved = element("div", "");
   const renderApproved = (items) => {
     approved.replaceChildren(element("h3", phrase("approved")));
@@ -104,7 +101,7 @@ async function renderCommunity(container, languageIndex) {
       for (const [choice, label, count] of [[1, "like", item.likes], [-1, "dislike", item.dislikes]]) {
         const button = makeButton(phrase(label) + " · " + count);
         button.setAttribute("aria-pressed", String(item.choice === choice));
-        button.disabled = Boolean(state.viewer && !state.viewer.eligible);
+        button.disabled = !state.loginEnabled || Boolean(state.viewer && !state.viewer.eligible);
         button.addEventListener("click", async () => {
           if (!state.viewer) {
             location.assign(loginUrl);
@@ -186,6 +183,12 @@ function submissionForm(phrase, status, showError) {
   consent.required = true;
   const consentLabel = field(phrase("consent"), consent, "consent");
   consentLabel.className = "consent";
+  const website = element("input", "");
+  website.name = "website";
+  website.tabIndex = -1;
+  website.autocomplete = "off";
+  const hiddenField = field("Website", website, "website");
+  hiddenField.hidden = true;
   const submit = makeButton(phrase("submit"), "submit");
   const updateKind = () => {
     handleField.hidden = kind.value !== "creator";
@@ -195,13 +198,13 @@ function submissionForm(phrase, status, showError) {
   updateKind();
   form.append(
     element("p", phrase("private")), field(phrase("kind"), kind, "kind"), handleField,
-    field(phrase("source"), source, "source"), field(phrase("details"), details, "details"), consentLabel, submit,
+    field(phrase("source"), source, "source"), field(phrase("details"), details, "details"), hiddenField, consentLabel, submit,
   );
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     submit.disabled = true;
     try {
-      await communityRequest("submit", { kind: kind.value, handle: handle.value, source: source.value, details: details.value, consent: consent.checked });
+      await communityRequest("submit", { kind: kind.value, handle: handle.value, source: source.value, details: details.value, consent: consent.checked, website: website.value });
       form.reset();
       updateKind();
       status.textContent = phrase("success");
