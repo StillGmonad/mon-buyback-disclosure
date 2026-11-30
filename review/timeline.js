@@ -3,7 +3,6 @@
 const utcDay = 86_400_000;
 const firstDay = Date.parse("2025-11-24");
 const chartText = {
-  range: ["Date range", "날짜 범위", "日期范围"],
   full: ["All days", "전체", "全部"],
   recent: ["30 days", "30일", "30 天"],
   out: ["Zoom out", "축소", "缩小"],
@@ -18,20 +17,23 @@ const chartText = {
   today: ["current UTC day, still in progress", "오늘(UTC) 진행 중", "UTC 当日尚未结束"],
   snapshot: ["Showing archived price data", "보관된 시세 표시 중", "正在显示存档价格"],
   noPrice: ["No candle", "가격 없음", "暂无日线"],
-  overflow: [" events", "개 사건", " 条事件"],
+  open: ["Open", "시가", "开"],
+  high: ["High", "고가", "高"],
+  low: ["Low", "저가", "低"],
+  close: ["Close", "종가", "收"],
 };
 const dateKey = (stamp) => new Date(stamp).toISOString().slice(0, 10);
 const toIndex = (date) => Math.round((Date.parse(date) - firstDay) / utcDay);
 const fromIndex = (index) => firstDay + index * utcDay;
 const chartInstances = new WeakMap();
 
-function buildPriceTimeline(root, entries, selectEvent) {
+function buildPriceTimeline(root, entries, selectEvent, showRange) {
   if (chartInstances.has(root)) {
     chartInstances.get(root)();
     return;
   }
   const phrase = (key) => localized(chartText[key]);
-  const prices = new Map(priceSnapshot.closes.map(([date, close]) => [toIndex(date), close]));
+  const prices = new Map(priceSnapshot.candles.map(([date, ...candle]) => [toIndex(date), candle]));
   const endOfRange = () => Math.max(0, Math.floor((Date.now() - firstDay) / utcDay));
   let latest = endOfRange();
   let width = 0;
@@ -79,7 +81,6 @@ function buildPriceTimeline(root, entries, selectEvent) {
 
   const padding = 12;
   const priceLabelSpace = 49;
-  const chartBottom = 204;
   const axisStart = () => padding + priceLabelSpace;
   const chartWidth = () => Math.max(1, width - axisStart() - padding);
   const x = (index) => axisStart() + ((index - left) / Math.max(1, span - 1)) * chartWidth();
@@ -101,9 +102,18 @@ function buildPriceTimeline(root, entries, selectEvent) {
 
   function updateReadout(next) {
     day = clampDay(next);
-    const price = prices.get(day);
-    current.textContent = formatDate.format(fromIndex(day)) + " · " + (price ? valueLabel(price) : phrase("noPrice")) +
-      (day === latest && (live || prices.has(day)) ? " · " + phrase("today") : "");
+    const candle = prices.get(day);
+    const metrics = candle
+      ? ["open", "high", "low", "close"].map((key, i) => {
+        const metric = element("span", "", i === 3 ? "candle-close" : "candle-value");
+        metric.append(element("span", phrase(key)), " ", valueLabel(candle[i]));
+        return metric;
+      })
+      : [element("span", phrase("noPrice"))];
+    const label = element("time", formatDate.format(fromIndex(day)));
+    label.dateTime = dateKey(fromIndex(day));
+    current.replaceChildren(label, ...metrics);
+    if (day === latest && (live || candle)) current.append(element("span", phrase("today"), "chart-temporary"));
     scheduleDraw();
   }
 
@@ -115,7 +125,9 @@ function buildPriceTimeline(root, entries, selectEvent) {
     animation = 0;
     width = chart.clientWidth;
     if (!width) return;
-    const height = 252;
+    const height = chart.clientHeight;
+    const plotTop = 43;
+    const plotBottom = height - 32;
     const density = Math.min(window.devicePixelRatio || 1, 2);
     const pixelsWide = Math.round(width * density);
     const pixelsHigh = Math.round(height * density);
@@ -131,13 +143,19 @@ function buildPriceTimeline(root, entries, selectEvent) {
     const last = Math.min(latest, Math.floor(left + span - 1));
     const visible = [];
     for (let i = first; i <= last; i++) if (prices.has(i)) visible.push([i, prices.get(i)]);
-    const max = Math.max(.001, ...visible.map(([, price]) => price)) * 1.16;
-    const y = (price) => chartBottom - price / max * 171;
-    ctx.font = "11px system-ui, sans-serif";
-    ctx.fillStyle = "#505d6f";
-    ctx.strokeStyle = "#dbe3ee";
-    for (let index = 0; index <= 4; index++) {
-      const price = max * index / 4;
+    const highest = visible.length ? Math.max(...visible.map(([, candle]) => candle[1])) : .01;
+    const lowest = visible.length ? Math.min(...visible.map(([, candle]) => candle[2])) : 0;
+    const margin = Math.max((highest - lowest) * .075, highest * .004, .00002);
+    const max = highest + margin;
+    const min = Math.max(0, lowest - margin);
+    const y = (price) => plotBottom - (price - min) / (max - min) * (plotBottom - plotTop);
+    const gridRows = height < 360 ? 5 : 7;
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillStyle = "#475264";
+    ctx.strokeStyle = "#e1e5ea";
+    ctx.lineWidth = 1;
+    for (let index = 0; index <= gridRows; index++) {
+      const price = min + (max - min) * index / gridRows;
       const lineY = y(price);
       ctx.beginPath();
       ctx.moveTo(axisStart(), lineY);
@@ -151,52 +169,52 @@ function buildPriceTimeline(root, entries, selectEvent) {
     for (let i = Math.ceil(first / cadence) * cadence; i <= last; i += cadence) {
       const at = x(i);
       ctx.beginPath();
-      ctx.moveTo(at, y(max));
-      ctx.lineTo(at, chartBottom);
+      ctx.moveTo(at, plotTop);
+      ctx.lineTo(at, plotBottom);
       ctx.stroke();
-      ctx.fillText(tickDate.format(fromIndex(i)), Math.min(width - 54, Math.max(axisStart(), at - 15)), 234);
+      ctx.fillText(tickDate.format(fromIndex(i)), Math.min(width - 54, Math.max(axisStart(), at - 15)), height - 10);
     }
 
-    const segments = [];
-    for (const point of visible) {
-      const part = segments.at(-1);
-      if (!part || point[0] - part.at(-1)[0] !== 1) segments.push([point]);
-      else part.push(point);
-    }
-    for (const part of segments) {
+    const interval = chartWidth() / Math.max(1, span - 1);
+    const bodyWidth = Math.max(1, Math.min(12, interval * .65));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(axisStart() - 1, plotTop, chartWidth() + 2, plotBottom - plotTop);
+    ctx.clip();
+    for (const [index, [open, high, low, close]] of visible) {
+      const at = x(index);
+      const color = close >= open ? "#216957" : "#9b3c42";
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.moveTo(x(part[0][0]), chartBottom);
-      for (const [index, price] of part) ctx.lineTo(x(index), y(price));
-      ctx.lineTo(x(part.at(-1)[0]), chartBottom);
-      ctx.closePath();
-      ctx.fillStyle = "#dce9fc";
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(x(part[0][0]), y(part[0][1]));
-      for (const [index, price] of part.slice(1)) ctx.lineTo(x(index), y(price));
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "#2b5bab";
+      ctx.moveTo(at, y(high));
+      ctx.lineTo(at, y(low));
       ctx.stroke();
+      ctx.fillRect(at - bodyWidth / 2, Math.min(y(open), y(close)), bodyWidth, Math.max(1, Math.abs(y(open) - y(close))));
     }
+    ctx.restore();
     if (day >= first && day <= last) {
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1;
       ctx.strokeStyle = "#617797";
       ctx.beginPath();
-      ctx.moveTo(x(day), y(max));
-      ctx.lineTo(x(day), chartBottom);
+      ctx.moveTo(x(day), plotTop);
+      ctx.lineTo(x(day), plotBottom);
       ctx.stroke();
       ctx.setLineDash([]);
       if (prices.has(day)) {
         ctx.beginPath();
-        ctx.arc(x(day), y(prices.get(day)), 4, 0, 2 * Math.PI);
+        ctx.arc(x(day), y(prices.get(day)[3]), 4, 0, 2 * Math.PI);
         ctx.fillStyle = "#163c77";
         ctx.fill();
       }
     }
     renderMarkers(first, last);
     const rangeText = formatDate.format(fromIndex(first)) + " – " + formatDate.format(fromIndex(last));
-    if (range.textContent !== rangeText) range.textContent = rangeText;
+    if (range.textContent !== rangeText) {
+      range.textContent = rangeText;
+      showRange(first, last);
+    }
     zoomOut.disabled = span >= latest + 1;
     zoomIn.disabled = span <= 7;
   }
@@ -313,9 +331,12 @@ function buildPriceTimeline(root, entries, selectEvent) {
         const query = new URLSearchParams({ granularity: "86400", start: new Date(fromIndex(cursor)).toISOString(), end: new Date(end).toISOString() });
         const response = await fetch("https://api.exchange.coinbase.com/products/MON-USD/candles?" + query, { signal: AbortSignal.timeout(8000) });
         if (!response.ok) throw new Error("Price feed unavailable");
-        for (const [time, , , , close] of await response.json()) {
+        for (const [time, low, high, open, close] of await response.json()) {
+          const candle = [open, high, low, close];
+          if (!Number.isFinite(time) || !candle.every((price) => Number.isFinite(price) && price > 0) ||
+              low > Math.min(open, close) || high < Math.max(open, close)) continue;
           const index = toIndex(dateKey(time * 1000));
-          if (index >= 0 && index <= latest && Number.isFinite(close) && close > 0) prices.set(index, close);
+          if (index >= 0 && index <= latest) prices.set(index, candle);
         }
       }
       live = true;
@@ -327,7 +348,10 @@ function buildPriceTimeline(root, entries, selectEvent) {
     updateReadout(followsToday ? latest : day);
   }
   new ResizeObserver(scheduleDraw).observe(chart);
-  chartInstances.set(root, scheduleDraw);
+  chartInstances.set(root, () => {
+    range.textContent = "";
+    scheduleDraw();
+  });
   dataState.textContent = phrase("snapshot") + " · " + dateKey(priceSnapshot.captured);
   updateReadout(day);
   refreshPrices();

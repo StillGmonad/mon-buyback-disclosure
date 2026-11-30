@@ -20,11 +20,11 @@ const categoryLabels = {
 const sections = {
   timeline: {
     tab: ["Disclosure timeline", "공시 연표", "披露时间线"],
-    title: ["Public statements", "공개 발언", "公开陈述"],
+    title: ["Market and disclosure timeline", "시장·공시 연표", "市场与披露时间线"],
     summary: [
-      "Follow the original disclosures and later statements in date order. Each entry identifies what the source establishes and what still needs evidence.",
-      "공시 원문과 후속 발언을 날짜순으로 확인하세요. 각 항목은 자료로 확인되는 내용과 추가 증거가 필요한 부분을 보여 줍니다.",
-      "按时间查看原始披露与后续发言。每条记录列出来源可支持的事实和仍需证据的问题。",
+      "Daily MON/USD prices with dated public statements, disclosures, and market commentary.",
+      "MON/USD 일별 시세와 공개 발언, 공시, 시장 의견을 날짜별로 확인할 수 있습니다.",
+      "将 MON/USD 日线与同期的公开发言、披露和市场评论对照查看。",
     ],
   },
   community: {
@@ -78,10 +78,6 @@ function makeRecord(entry) {
   meta.append(element("span", localized(categoryLabels[entry.kind]), "category"));
   article.append(meta, element("h3", localized(entry.title)), element("p", entry.actor, "actor"));
   article.append(element("p", localized(entry.fact)));
-  const review = element("div", "", "review-question");
-  review.append(element("p", localized(["For review", "검토 사항", "待核查"]), "review-label"));
-  review.append(element("p", localized(entry.question)));
-  article.append(review);
   const sources = element("ul", "", "sources");
   for (const [label, url] of entry.sources) {
     const item = element("li", "");
@@ -116,6 +112,7 @@ function renderSection() {
   for (const choice of document.querySelectorAll(".languages a")) {
     choice.href = "?lang=" + choice.getAttribute("hreflang") + "#" + section;
   }
+  document.querySelector(".layout").dataset.section = section;
   text("section-title", sections[section].title);
   text("section-summary", sections[section].summary);
   const container = document.getElementById("records");
@@ -149,6 +146,15 @@ function renderSection() {
       card.scrollIntoView({ block: "nearest", inline: "center" });
       const source = card.querySelector(".sources a");
       source?.focus({ preventScroll: true });
+    }, (first, last) => {
+      const firstCard = records.timeline.findIndex((entry) => {
+        const date = toIndex(entry.date);
+        return date >= first && date <= last;
+      });
+      if (firstCard < 0) return;
+      const list = document.getElementById("event-list");
+      const card = document.getElementById("event-" + firstCard);
+      if (list && card) list.scrollLeft = Math.max(0, card.offsetLeft - 3);
     });
   } else {
     container.replaceChildren(...records[section].map(makeRecord));
@@ -165,12 +171,16 @@ function renderSection() {
 }
 
 document.documentElement.lang = locale;
-text("title", ["MON disclosure review", "MON 공시 검토", "MON 回购披露核查"]);
-document.title = document.getElementById("title").textContent;
+text("title", ["Monad Foundation & Category Labs", "Monad 재단 및 Category Labs", "Monad 基金会与 Category Labs"]);
+document.title = localized([
+  "Monad Foundation & Category Labs | Potential Fraud Review",
+  "Monad 재단 및 Category Labs | 잠재적 투자 사기 검토",
+  "Monad 基金会与 Category Labs | 潜在投资欺诈核查",
+]);
 text("summary", [
-  "Did MON buyback communications give investors a misleading impression? Review original announcements, compare their terms, and check publicly documented promotional incentives.",
-  "MON 매입 관련 발표로 투자자가 오해할 여지가 있었나요? 발표 원문과 조건, 공개된 홍보 인센티브를 확인하세요.",
-  "MON 回购相关陈述是否可能误导投资者？从原始公告、适用条件和公开推广激励查起。",
+  "A review of potential investor fraud involving MON disclosures, buyback statements, and promotional activity. Read the public record alongside the market timeline.",
+  "MON 공시, 매입 관련 발언, 홍보 활동과 관련한 잠재적 투자 사기 의혹을 검토합니다. 공개 자료를 시장 연표와 함께 확인할 수 있습니다.",
+  "核查涉及 MON 披露、回购陈述和推广活动的潜在投资欺诈线索，对照原始公开记录和市场时间线。",
 ]);
 text("cutoff", ["Daily MON/USD · UTC", "MON/USD 일별 · UTC", "MON/USD 日线 · UTC"]);
 text("timeline-tab", sections.timeline.tab);
