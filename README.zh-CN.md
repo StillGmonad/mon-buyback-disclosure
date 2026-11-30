@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · **简体中文**
 
-[查看披露时间线和推广核查](https://stillgmonad.github.io/mon-buyback-disclosure/review/?lang=zh-CN)
+[查看披露时间线和推广核查](https://mon-buyback-disclosure-review.vercel.app/?lang=zh-CN)
 
 Category Labs 关于 MON 酌情公开市场回购的公告或后续陈述，是否在重大事实方面误导了投资者？本仓库整理公开材料，帮助每个人用自己的证据表达疑虑。是否违法由有权机构认定。
 
@@ -32,4 +32,4 @@ https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.zh-CN.md
 
 ## 分享公开线索或提问
 
-通过[网页投稿入口](https://stillgmonad.github.io/mon-buyback-disclosure/review/?lang=zh-CN#community)提交公开链接或勘误，材料进入私有审核队列。个人交易明细、身份资料和未公开证据请直接交给监管机构或律师。
+通过[网页投稿入口](https://mon-buyback-disclosure-review.vercel.app/?lang=zh-CN#community)提交公开链接或勘误，材料进入私有审核队列。个人交易明细、身份资料和未公开证据请直接交给监管机构或律师。

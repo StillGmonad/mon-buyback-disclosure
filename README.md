@@ -2,7 +2,7 @@
 
 **English** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
-[Disclosure timeline and promotion review](https://stillgmonad.github.io/mon-buyback-disclosure/review/)
+[Disclosure timeline and promotion review](https://mon-buyback-disclosure-review.vercel.app/)
 
 Did Category Labs' statements about discretionary MON open-market purchases materially mislead investors? This independent repository collects public sources and helps people report specific concerns in their own words. Whether a statement violated a law remains a question for the relevant authority.
 
@@ -32,4 +32,4 @@ https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.md
 
 ## Share public sources or ask a question
 
-Submit public links or corrections directly through the [website’s submission tab](https://stillgmonad.github.io/mon-buyback-disclosure/review/#community). The website sends entries to a private review queue. Keep identifying information, account records, and nonpublic evidence for the regulator or your attorney.
+Submit public links or corrections directly through the [website’s submission tab](https://mon-buyback-disclosure-review.vercel.app/#community). The website sends entries to a private review queue. Keep identifying information, account records, and nonpublic evidence for the regulator or your attorney.

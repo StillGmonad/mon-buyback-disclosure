@@ -2,7 +2,7 @@
 
 [English](README.md) · **한국어** · [简体中文](README.zh-CN.md)
 
-[공시 연표와 홍보 관계 검토](https://stillgmonad.github.io/mon-buyback-disclosure/review/?lang=ko)
+[공시 연표와 홍보 관계 검토](https://mon-buyback-disclosure-review.vercel.app/?lang=ko)
 
 Category Labs의 재량적 MON 공개시장 매입 관련 발표나 후속 발언이 중요한 사실에 관해 투자자에게 오해를 불러일으켰는지 검토합니다. 이 독립 저장소는 공개 자료를 모으고 각자가 근거를 갖춰 우려를 전달하도록 돕습니다. 위법 여부는 관할 기관이 판단합니다.
 
@@ -32,4 +32,4 @@ https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.ko.md
 
 ## 공개 자료를 공유하거나 질문하기
 
-[웹사이트 자료 제출 탭](https://stillgmonad.github.io/mon-buyback-disclosure/review/?lang=ko#community)에서 공개 링크와 정정을 제출하세요. 운영진이 비공개로 검토합니다. 개인정보 및 비공개 자료는 담당 기관 또는 본인의 변호사에게 직접 전달하세요.
+[웹사이트 자료 제출 탭](https://mon-buyback-disclosure-review.vercel.app/?lang=ko#community)에서 공개 링크와 정정을 제출하세요. 운영진이 비공개로 검토합니다. 개인정보 및 비공개 자료는 담당 기관 또는 본인의 변호사에게 직접 전달하세요.
