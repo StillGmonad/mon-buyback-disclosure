@@ -169,7 +169,6 @@ text("mobile-content", ["Evidence & reporting", "자료 및 신고", "证据与�
 text("timeline-link", ["Disclosures", "공시", "官方披露"]);
 text("creators-link", ["Creator posts", "창작자 게시물", "KOL 帖文"]);
 text("promotion-link", ["Promotions", "홍보 활동", "推广披露"]);
-text("reporting-link", ["U.S. reporting", "미국 신고 창구", "美国举报入口"]);
 text("submission-link", ["Submit evidence", "자료 제출", "提交线索"]);
 text("timeline-title", ["MON price and public statements", "MON 가격과 공개 발언", "MON 价格与公开陈述"]);
 text("disclosure-title", ["Official disclosures and founder statements", "공식 공시와 창업자 발언", "官方披露与创始人发言"]);
@@ -178,6 +177,7 @@ text("promotion-title", ["Promotions and incentives", "홍보와 인센티브", 
 text("official-title", ["Official U.S. reporting", "미국 공식 신고 창구", "美国官方举报入口"]);
 text("report-link", ["Prepare a report", "신고서 작성", "准备举报草稿"]);
 text("submission-title", ["Submit a lead", "자료 제출", "提交线索"]);
+text("submission-close", ["Close", "닫기", "关闭"]);
 document.getElementById("report-link").href += { en: "", ko: "ko.html", "zh-CN": "zh-CN.html" }[locale];
 function syncLanguageLinks() {
   for (const choice of document.querySelectorAll(".languages a")) {
@@ -200,6 +200,7 @@ for (const [code, url, name, scope] of agencies) {
   const item = element("li");
   const card = element("a", "", "record agency-card");
   card.href = url;
+  card.setAttribute("aria-label", localized(name));
   const icon = element("span", code, "agency-icon");
   icon.setAttribute("aria-hidden", "true");
   card.append(icon, element("strong", localized(name)), element("span", localized(scope), "agency-scope"));
@@ -226,15 +227,20 @@ function loadIntake() {
   intakeLoaded = true;
   renderCommunity(document.getElementById("community-form"), localeIndex);
 }
+const submissionDialog = document.getElementById("submission-dialog");
+const submissionTrigger = document.getElementById("submission-link");
+submissionDialog.addEventListener("openchange", (event) => {
+  if (event.detail.value) loadIntake();
+});
 function routePanel() {
   const name = location.hash.slice(1);
-  if (["disclosures", "creator-posts", "promotion", "reporting", "community"].includes(name)) openPanel(name);
-  if (name === "community") loadIntake();
+  if (["disclosures", "creator-posts", "promotion"].includes(name)) openPanel(name);
+  if (name === "community") {
+    customElements.whenDefined("ui-dialog-trigger").then(() => {
+      if (location.hash === "#community" && document.getElementById("community").hidden) submissionTrigger.click();
+    });
+  }
 }
-document.getElementById("submission-link").addEventListener("click", loadIntake);
-reviewTabs.addEventListener("valuechange", (event) => {
-  if (event.detail.value === "community") loadIntake();
-});
 customElements.whenDefined("ui-tabs").then(routePanel);
 routePanel();
 window.addEventListener("hashchange", routePanel);

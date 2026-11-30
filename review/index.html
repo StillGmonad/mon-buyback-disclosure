@@ -7,14 +7,14 @@
   <meta name="referrer" content="no-referrer">
   <title>Monad Foundation &amp; Category Labs | Potential Fraud Review</title>
   <link rel="stylesheet" href="https://ui-sdk.dev/web@0.1.0-beta.20.css">
-  <link rel="stylesheet" href="style.css?v=viewport">
+  <link rel="stylesheet" href="style.css?v=home-intake">
   <script src="https://ui-sdk.dev/web@0.1.0-beta.20.js" type="module"></script>
   <script src="prices.js" defer></script>
   <script src="archive.js" defer></script>
   <script src="records.js" defer></script>
-  <script src="timeline.js?v=viewport" defer></script>
-  <script src="community.js?v=viewport" defer></script>
-  <script src="review.js?v=viewport" defer></script>
+  <script src="timeline.js?v=home-intake" defer></script>
+  <script src="community.js?v=home-intake" defer></script>
+  <script src="review.js?v=home-intake" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -37,6 +37,24 @@
       <p id="cutoff" class="cutoff"></p>
     </div>
   </header>
+  <section class="wrap home-actions" id="reporting" aria-labelledby="official-title">
+    <h2 id="official-title">Official U.S. reporting</h2>
+    <ul id="agencies" class="agency-grid"></ul>
+    <div class="home-action-controls">
+      <a id="report-link" href="https://stillgmonad.github.io/mon-buyback-disclosure/"></a>
+      <ui-dialog id="submission-dialog">
+        <ui-dialog-trigger><button id="submission-link" type="button" data-variant="solid"></button></ui-dialog-trigger>
+        <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+        <ui-dialog-content id="community" class="submission-dialog" initial-focus="content" hidden>
+          <div class="submission-dialog-head">
+            <ui-dialog-title id="submission-title"></ui-dialog-title>
+            <ui-dialog-close><button id="submission-close" type="button"></button></ui-dialog-close>
+          </div>
+          <div id="community-form"></div>
+        </ui-dialog-content>
+      </ui-dialog>
+    </div>
+  </section>
   <main class="wrap workstation" data-mobile-view="chart">
     <nav class="mobile-views" aria-label="Workspace view">
       <ui-button><button id="mobile-chart" type="button" aria-pressed="true" aria-controls="timeline"></button></ui-button>
@@ -53,8 +71,6 @@
           <ui-tabs-tab value="disclosures"><button id="timeline-link" type="button"></button></ui-tabs-tab>
           <ui-tabs-tab value="creator-posts"><button id="creators-link" type="button"></button></ui-tabs-tab>
           <ui-tabs-tab value="promotion"><button id="promotion-link" type="button"></button></ui-tabs-tab>
-          <ui-tabs-tab value="reporting"><button id="reporting-link" type="button"></button></ui-tabs-tab>
-          <ui-tabs-tab value="community"><button id="submission-link" type="button"></button></ui-tabs-tab>
         </ui-tabs-list>
         <ui-tabs-panel value="disclosures" class="review-panel">
           <h2 id="disclosure-title"></h2>
@@ -67,15 +83,6 @@
         <ui-tabs-panel value="promotion" class="review-panel" hidden>
           <h2 id="promotion-title"></h2>
           <div id="promotion-records" class="screen-records"></div>
-        </ui-tabs-panel>
-        <ui-tabs-panel value="reporting" class="review-panel" hidden>
-          <h2 id="official-title"></h2>
-          <ul id="agencies" class="agency-grid"></ul>
-          <a id="report-link" href="https://stillgmonad.github.io/mon-buyback-disclosure/"></a>
-        </ui-tabs-panel>
-        <ui-tabs-panel value="community" class="review-panel" hidden>
-          <h2 id="submission-title"></h2>
-          <div id="community-form"></div>
         </ui-tabs-panel>
       </ui-tabs>
     </section>
