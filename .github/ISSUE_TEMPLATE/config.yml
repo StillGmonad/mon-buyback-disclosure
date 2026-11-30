@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Submit a confidential tip to the SEC
+    url: https://www.sec.gov/welcome-tips-complaints-and-referrals
+    about: Use the SEC's official portal for private material relevant to federal securities law.
+  - name: New York financial fraud complaint
+    url: https://pcf.ag.ny.gov/form/FFC
+    about: Use the state form for financial fraud concerns with a New York connection.
+  - name: Submit a tip to the CFTC
+    url: https://www.cftc.gov/complaint
+    about: Use the CFTC's official channels for relevant commodity fraud or manipulation concerns.
