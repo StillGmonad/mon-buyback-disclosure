@@ -42,6 +42,16 @@ function sdkButton(control) {
   return wrapper;
 }
 
+function prependIcon(control, name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  svg.classList.add("action-icon");
+  svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", "#icon-" + name);
+  svg.append(use);
+  control.prepend(svg);
+}
+
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
 const eventCards = new Map();
 let selectedEvent = null;
@@ -180,9 +190,11 @@ text("disclosure-title", ["Official disclosures and founder statements", "공식
 text("creators-title", ["Creator and investor posts about MON", "MON 관련 창작자 및 투자자 게시물", "KOL 与投资者关于 MON 的帖文"]);
 text("promotion-title", ["Promotions and incentives", "홍보와 인센티브", "推广与激励记录"]);
 text("official-title", ["Official U.S. reporting", "미국 공식 신고 창구", "美国官方举报入口"]);
-text("report-link", ["Prepare a report", "신고서 작성", "准备举报草稿"]);
+text("report-link", ["Report guide", "신고 안내", "举报指南"]);
 text("submission-title", ["Submit a lead", "자료 제출", "提交线索"]);
 text("submission-close", ["Close", "닫기", "关闭"]);
+prependIcon(document.getElementById("report-link"), "report");
+prependIcon(document.getElementById("submission-link"), "submit");
 document.getElementById("report-link").href += { en: "", ko: "ko.html", "zh-CN": "zh-CN.html" }[locale];
 function syncLanguageLinks() {
   for (const choice of document.querySelectorAll(".languages a")) {
@@ -207,9 +219,9 @@ for (const [code, url, name, scope] of agencies) {
   card.href = url;
   card.setAttribute("aria-label", localized(name));
   card.title = localized(scope);
-  const button = sdkButton(card);
-  button.setAttribute("variant", "outline");
-  item.append(button);
+  card.dataset.variant = "outline";
+  prependIcon(card, code.toLowerCase());
+  item.append(sdkButton(card));
   document.getElementById("agencies").append(item);
 }
 paginate(disclosures, "disclosures");

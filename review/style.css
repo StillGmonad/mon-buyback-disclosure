@@ -45,10 +45,13 @@ a { color: var(--link); text-underline-offset: .21em; }
 .home-actions { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; min-height: 56px; padding: 8px 0; }
 .home-actions h2 { color: var(--ui-muted-foreground); font-size: .82rem; font-weight: 650; }
 .agency-grid { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
-.agency-card { min-width: 52px; min-height: 36px; padding-inline: 9px; background: var(--ui-background); font-size: .83rem; font-weight: 710; }
+.action-icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.agency-card { display: inline-flex; gap: 6px; min-height: 40px; padding-inline: 10px; background: var(--ui-background); font-size: .83rem; font-weight: 710; }
+.agency-card .action-icon { width: 24px; height: 24px; color: var(--link); }
 .home-action-controls { display: flex; align-items: center; justify-content: flex-end; gap: 13px; }
-#report-link { font-size: .82rem; white-space: nowrap; }
-#submission-link { min-height: 38px; white-space: nowrap; font-weight: 650; }
+#report-link, #submission-link { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#report-link { font-size: .82rem; }
+#submission-link { min-height: 40px; font-weight: 650; }
 
 .workstation { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.78fr) minmax(350px, 1fr); gap: 12px; padding: 1px 0 18px; overflow: hidden; }
 .mobile-views { display: none; }
@@ -153,9 +156,11 @@ a { color: var(--link); text-underline-offset: .21em; }
   .home-actions { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding: 6px 0; }
   .home-actions h2 { grid-column: 1; grid-row: 1; font-size: .74rem; }
   .agency-grid { grid-column: 1; grid-row: 2; gap: 4px; }
-  .agency-card { min-width: 44px; min-height: 34px; padding-inline: 5px; }
-  .home-action-controls { grid-column: 2; grid-row: 1 / 3; }
-  #report-link, .chart-help { display: none; }
+  .agency-card { flex-direction: column; gap: 2px; min-width: 43px; min-height: 44px; padding: 4px 5px; font-size: .67rem; line-height: 1.05; }
+  .agency-card .action-icon { width: 20px; height: 20px; }
+  .home-action-controls { grid-column: 2; grid-row: 1 / 3; flex-direction: column-reverse; align-items: flex-end; gap: 4px; }
+  .chart-help { display: none; }
+  #report-link { font-size: .74rem; }
   #submission-link { min-height: 38px; padding-inline: 8px; font-size: .76rem; }
   .screen-chart, .review-panel { padding: 10px; }
   .chart-overview { padding-bottom: 5px; }
