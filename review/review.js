@@ -92,10 +92,14 @@ function makeRecord(entry) {
   const archived = entry.sources.map(([, url]) => postArchive[url.match(/\/status\/(\d+)$/)?.[1]]).find(Boolean);
   if (archived) {
     const details = element("details", "", "archive-details");
-    const recorded = new Date(archived.captured).toISOString().slice(0, 10);
+    const published = element("time", new Date(archived.published).toISOString().replace(".000Z", "Z"));
+    published.dateTime = archived.published;
+    const captured = localized(["Captured", "보관일", "存档日"]);
+    const origin = element("p", "@" + archived.handle + " · ");
+    origin.append(published, " · " + captured + " " + archived.captured.slice(0, 10));
     const quote = element("blockquote", archived.excerpt);
     const archiveLabel = localized(["Archived excerpt", "보관된 발췌", "已存档摘录"]);
-    details.append(element("summary", archiveLabel), quote, element("p", "@" + archived.handle + " · " + recorded));
+    details.append(element("summary", archiveLabel), quote, origin);
     article.append(details);
   }
   return article;

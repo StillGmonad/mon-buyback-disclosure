@@ -4,6 +4,410 @@
 const records = {
   timeline: [
     {
+      date: "2026-09-09",
+      kind: "official",
+      actor: "@monad",
+      title: ["Monad announces $1B in DeFi TVL", "Monad가 디파이 TVL 10억 달러를 발표", "Monad 公布 DeFi TVL 达 10 亿美元"],
+      fact: [
+        "The official account posted that Monad DeFi total value locked reached $1 billion. Alea’s Q3 report says that the reported metric counted Reservoir collateral twice and estimates a peak of $983M on October 4 under its adjusted method.",
+        "공식 계정은 Monad 디파이의 총 예치액이 10억 달러에 이르렀다고 발표했습니다. Alea의 3분기 보고서는 당시 지표가 Reservoir 담보를 중복 집계했다고 설명하며, 보정한 방식에서 10월 4일 최고치를 9억 8,300만 달러로 추정했습니다.",
+        "官方账号称 Monad DeFi 总锁仓价值达到 10 亿美元。Alea 的第三季度报告认为当时的统计重复计入了 Reservoir 抵押品，并估算按其调整口径于 10 月 4 日达到 9.83 亿美元的峰值。",
+      ],
+      question: [
+        "Compare the included assets, handling of overlapping collateral, and observation dates. Alea’s adjustment is a separate calculation.",
+        "포함 자산, 중복 담보 처리 방식, 관측 날짜를 비교하세요. Alea의 보정 수치는 별도 계산입니다.",
+        "需要比较纳入的资产、重复抵押品的处理和观察日期。Alea 的数字来自单独计算。",
+      ],
+      sources: [
+        ["Monad · X", "https://x.com/monad/status/2097714152152129805"],
+        ["Alea · Q3 research", "https://alearesearch.io/reports/benchmark/monad-q3-2026"],
+      ],
+    },
+    {
+      "date": "2025-11-24",
+      "kind": "official",
+      "actor": "@monad",
+      "title": [
+        "Monad announces mainnet launch",
+        "Monad가 메인넷 출시를 발표",
+        "Monad 宣布主网上线"
+      ],
+      "fact": [
+        "The official account announced that mainnet was live and directed readers to the ecosystem app.",
+        "공식 계정은 메인넷 가동을 알리고 생태계 앱을 안내했습니다.",
+        "官方账号宣布主网已上线，并附上生态应用入口。"
+      ],
+      "question": [
+        "The announcement documents the start date and gives no price target.",
+        "이 게시물은 시작 날짜를 보여 주며 가격 목표는 제시하지 않습니다.",
+        "公告可核对上线日期，没有给出价格目标。"
+      ],
+      "sources": [
+        [
+          "@monad · X",
+          "https://x.com/monad/status/1992956417263935947"
+        ]
+      ]
+    },
+    {
+      "date": "2025-11-25",
+      "kind": "commentary",
+      "actor": "Arthur Hayes · @CryptoHayes",
+      "title": [
+        "Hayes says he bought MON and posts a $10 target",
+        "Hayes가 MON 매수와 10달러 목표를 언급",
+        "Hayes 自称买入 MON，并提到 10 美元目标"
+      ],
+      "fact": [
+        "Hayes said he bought MON and wrote a $10 target, while also criticizing its low float and high fully diluted valuation.",
+        "Hayes는 낮은 유통량과 높은 완전희석가치를 비판하면서도 MON을 샀다고 말하고 10달러 목표를 적었습니다.",
+        "Hayes 一边批评 MON 流通量低、完全稀释估值高，一边自称买入并写下 10 美元目标。"
+      ],
+      "question": [
+        "The trade is self-reported. He later said he exited. No source here establishes promotion compensation.",
+        "거래는 본인 진술이며 이후 청산했다고 밝혔습니다. 이 자료에서 홍보 대가는 확인되지 않습니다.",
+        "交易为作者自述。他之后称已退出。现有来源未证实推广报酬。"
+      ],
+      "sources": [
+        [
+          "Arthur Hayes · @CryptoHayes · X",
+          "https://x.com/CryptoHayes/status/1993303011918029217"
+        ],
+        [
+          "Hayes · later exit post",
+          "https://x.com/CryptoHayes/status/1993970828002930748"
+        ]
+      ]
+    },
+    {
+      "date": "2025-11-25",
+      "kind": "reply",
+      "actor": "James Hunsaker · @_jhunsaker",
+      "title": [
+        "Hunsaker warns of impersonated transfer logs",
+        "Hunsaker가 지갑을 사칭한 전송 기록을 경고",
+        "Hunsaker 提醒有冒用钱包的转账记录"
+      ],
+      "fact": [
+        "Hunsaker said there were ERC-20 transfer logs that appeared to come from his wallet and pointed to an explorer example.",
+        "Hunsaker는 자신의 지갑에서 보낸 것처럼 보이는 ERC-20 전송 기록이 있다며 탐색기 사례를 제시했습니다.",
+        "Hunsaker 称出现了看似来自他钱包的 ERC-20 转账记录，并指向区块浏览器示例。"
+      ],
+      "question": [
+        "Verify the originating contract and transaction before attributing a transfer to a person.",
+        "전송을 특정인에게 귀속하기 전에 원본 계약과 거래를 확인하세요.",
+        "将链上转账归因给个人之前，应核实合约和交易本身。"
+      ],
+      "sources": [
+        [
+          "James Hunsaker · @_jhunsaker · X",
+          "https://x.com/_jhunsaker/status/1993433511584297327"
+        ]
+      ]
+    },
+    {
+      "date": "2025-11-27",
+      "kind": "commentary",
+      "actor": "Arthur Hayes · @CryptoHayes",
+      "title": [
+        "Hayes says he exited MON",
+        "Hayes가 MON 포지션 종료를 언급",
+        "Hayes 自称已退出 MON"
+      ],
+      "fact": [
+        "About 44 hours after the earlier post, Hayes publicly said he was out and expressed a bearish view.",
+        "앞선 글 약 44시간 뒤 Hayes는 포지션을 종료했다고 밝히고 비관적인 견해를 보였습니다.",
+        "前一条帖子约 44 小时后，Hayes 公开称自己已经退出，并表达看空观点。"
+      ],
+      "question": [
+        "Compare both statements together. The posts alone do not verify executed trades or market impact.",
+        "두 발언을 함께 확인하세요. 게시물만으로 체결 내역이나 시장 영향을 입증할 수 없습니다.",
+        "应合并阅读两帖。公开发言本身无法核实成交或市场影响。"
+      ],
+      "sources": [
+        [
+          "Arthur Hayes · @CryptoHayes · X",
+          "https://x.com/CryptoHayes/status/1993970828002930748"
+        ],
+        [
+          "Hayes · earlier buy post",
+          "https://x.com/CryptoHayes/status/1993303011918029217"
+        ]
+      ]
+    },
+    {
+      "date": "2025-11-27",
+      "kind": "commentary",
+      "actor": "Haseeb Qureshi · @hosseeb",
+      "title": [
+        "Dragonfly partner discloses its MON investment",
+        "Dragonfly 파트너가 MON 투자 사실을 공개",
+        "Dragonfly 合伙人披露其 MON 投资"
+      ],
+      "fact": [
+        "In an essay about blockchain valuations, Qureshi disclosed that Dragonfly was invested in MON among other tokens.",
+        "Qureshi는 블록체인 가치평가 글에서 Dragonfly가 MON을 비롯한 여러 토큰에 투자했다고 공개했습니다.",
+        "Qureshi 在讨论公链估值时披露 Dragonfly 投资了 MON 和若干其他代币。"
+      ],
+      "question": [
+        "He explicitly declined to recommend any specific purchase. The disclosure identifies an investment interest.",
+        "특정 매수를 권하지 않는다고 명시했습니다. 해당 공개는 투자 관계를 보여 줍니다.",
+        "作者明确表示不建议买入特定资产。这条披露可核实投资利益关系。"
+      ],
+      "sources": [
+        [
+          "Haseeb Qureshi · @hosseeb · X",
+          "https://x.com/hosseeb/status/1994110900454949263"
+        ],
+        [
+          "Author’s full essay",
+          "https://haseebq.com/in-defense-of-exponentials/"
+        ]
+      ]
+    },
+    {
+      "date": "2025-11-29",
+      "kind": "reply",
+      "actor": "Keone Hon · @keoneHD",
+      "title": [
+        "Hon defends the sale allocation and offers test tokens",
+        "Hon이 판매 배분 방식을 설명하고 테스트 토큰을 제안",
+        "Hon 为销售分配方式辩护，并提出赠送测试代币"
+      ],
+      "fact": [
+        "Hon defended the sale’s retail access and fill-from-bottom allocation method and offered Hayes a small amount of MON to try the network.",
+        "Hon은 일반 참여자의 접근성과 소액 신청 우선 배분 방식을 설명하고 Hayes에게 네트워크 테스트용 MON을 제안했습니다.",
+        "Hon 为面向散户的销售和小额优先分配方式辩护，并提出给 Hayes 少量 MON 体验网络。"
+      ],
+      "question": [
+        "An offer to provide tokens does not establish that tokens were sent or that coverage was commissioned.",
+        "토큰 제공 제안만으로 전송 여부나 홍보 의뢰 여부를 알 수 없습니다.",
+        "提出愿意提供代币，不足以证实已发送或委托推广。"
+      ],
+      "sources": [
+        [
+          "Keone Hon · @keoneHD · X",
+          "https://x.com/keoneHD/status/1994865326937313744"
+        ]
+      ]
+    },
+    {
+      "date": "2025-11-29",
+      "kind": "reply",
+      "actor": "Keone Hon · @keoneHD",
+      "title": [
+        "Hon disputes a claim about MON inflation",
+        "Hon이 MON 인플레이션 주장에 반박",
+        "Hon 反驳关于 MON 通胀的说法"
+      ],
+      "fact": [
+        "Hon said annual protocol inflation was 2% and that locked tokens could not stake under the then-current rules.",
+        "Hon은 당시 규칙에서 연간 프로토콜 인플레이션이 2%이며 잠긴 토큰을 스테이킹할 수 없다고 설명했습니다.",
+        "Hon 表示按当时规则，协议年通胀率为 2%，锁定代币不能质押。"
+      ],
+      "question": [
+        "Protocol issuance and supply entering circulation through unlocks are distinct measures.",
+        "프로토콜 발행량과 락업 해제로 유통되는 물량은 별도 지표입니다.",
+        "协议新增发行与解锁导致的流通量增加是两项不同指标。"
+      ],
+      "sources": [
+        [
+          "Keone Hon · @keoneHD · X",
+          "https://x.com/keoneHD/status/1994912846702911740"
+        ]
+      ]
+    },
+    {
+      "date": "2026-06-06",
+      "kind": "commentary",
+      "actor": "Crypto Safe · @poptyedev",
+      "title": [
+        "Post compares buying MON to buying early ETH",
+        "MON 매수를 초기 ETH 매수에 비유",
+        "帖文把买入 MON 类比为早期买入 ETH"
+      ],
+      "fact": [
+        "The account compared buying MON at $0.02 with buying ETH at $20.",
+        "해당 계정은 0.02달러에 MON을 매수하는 것을 20달러에 ETH를 매수하는 것에 비유했습니다.",
+        "该账号把以 0.02 美元买入 MON 类比为以 20 美元买入 ETH。"
+      ],
+      "question": [
+        "This is a price analogy and does not substantiate a valuation forecast or payment.",
+        "가격 비유만으로 가치 전망이나 보수 지급을 입증할 수 없습니다.",
+        "价格类比不能证实估值预测或报酬关系。"
+      ],
+      "sources": [
+        [
+          "Crypto Safe · @poptyedev · X",
+          "https://x.com/poptyedev/status/2063179724285678068"
+        ]
+      ]
+    },
+    {
+      "date": "2026-07-15",
+      "kind": "official",
+      "actor": "@monad",
+      "title": [
+        "Monad announces Interactive Brokers access",
+        "Monad가 Interactive Brokers 거래 지원을 공지",
+        "Monad 公布 Interactive Brokers 上线 MON 交易"
+      ],
+      "fact": [
+        "The official account announced MON trading on Interactive Brokers and USDC transfer support on Monad.",
+        "공식 계정은 Interactive Brokers의 MON 거래와 Monad의 USDC 입출금 지원을 발표했습니다.",
+        "官方账号宣布 Interactive Brokers 上线 MON 交易，同时支持 Monad 网络的 USDC 充提。"
+      ],
+      "question": [
+        "This post describes market access and gives no price target.",
+        "거래 경로를 안내하며 가격 목표는 제시하지 않습니다.",
+        "该帖说明交易渠道，没有给出价格目标。"
+      ],
+      "sources": [
+        [
+          "@monad · X",
+          "https://x.com/monad/status/2077447656671003108"
+        ]
+      ]
+    },
+    {
+      "date": "2026-08-17",
+      "kind": "commentary",
+      "actor": "John Galt · @lurkaroundfind",
+      "title": [
+        "Commentator describes a $60M cap as a completed buyback",
+        "논평자가 6,000만 달러 한도를 완료된 매입으로 표현",
+        "评论者把 6,000 万美元上限说成已完成回购"
+      ],
+      "fact": [
+        "The account said the Foundation had bought $60M of locked MON. The linked Foundation announcement called $60M the cap, said almost all approached holders declined and gave no executed amount.",
+        "해당 계정은 재단이 잠긴 MON을 6,000만 달러어치 매입했다고 썼습니다. 인용한 재단 공지는 6,000만 달러가 한도이고 대부분 참여하지 않았으며 실제 금액은 밝히지 않았습니다.",
+        "该账号称基金会已买入 6,000 万美元的锁定 MON。其引用的基金会公告说 6,000 万美元是上限，几乎所有被接洽者拒绝参与，也未披露实际金额。"
+      ],
+      "question": [
+        "A follow-up treated full uptake as a possibility. The sources show a difference in wording and do not establish motive or payment.",
+        "후속 글은 전액 집행을 가능성으로 표현했습니다. 자료는 표현의 차이를 보여 주며 동기나 보수를 입증하지 않습니다.",
+        "后续发言把全额执行改说为一种可能。材料能证实措辞差异，无法据此确定动机或付款关系。"
+      ],
+      "sources": [
+        [
+          "John Galt · @lurkaroundfind · X",
+          "https://x.com/lurkaroundfind/status/2089496434210939269"
+        ],
+        [
+          "Monad Foundation · X",
+          "https://x.com/monad/status/2089490691999043632"
+        ],
+        [
+          "John Galt · follow-up",
+          "https://x.com/lurkaroundfind/status/2089509642070057158"
+        ]
+      ]
+    },
+    {
+      "date": "2026-09-10",
+      "kind": "reply",
+      "actor": "James Hunsaker · @_jhunsaker",
+      "title": [
+        "Hunsaker describes Monad incentives as conservative",
+        "Hunsaker가 Monad 인센티브를 보수적이라고 평가",
+        "Hunsaker 称 Monad 的激励力度相对保守"
+      ],
+      "fact": [
+        "In a discussion about selling pressure, Hunsaker said he considered Monad incentives conservative compared with some L1 and L2 launches.",
+        "매도 압력 논의에서 Hunsaker는 일부 L1 및 L2 출시와 비교해 Monad 인센티브가 보수적이라고 평가했습니다.",
+        "在讨论抛压时，Hunsaker 表示相比其他一些 L1 和 L2 上线时的安排，Monad 的激励力度较保守。"
+      ],
+      "question": [
+        "The reply names no comparison period, measure, or data set and gives no buyback execution figure.",
+        "답변은 비교 기간, 지표, 데이터 또는 매입 집행액을 제시하지 않았습니다.",
+        "这条回复未给出比较区间、指标或数据，也未披露实际回购金额。"
+      ],
+      "sources": [
+        [
+          "James Hunsaker · @_jhunsaker · X",
+          "https://x.com/_jhunsaker/status/2098063892282757584"
+        ]
+      ]
+    },
+    {
+      "date": "2026-09-27",
+      "kind": "commentary",
+      "actor": "guru · @guruttdd",
+      "title": [
+        "Post recommends buying MON at $0.022",
+        "0.022달러에 MON 매수를 권한 게시물",
+        "帖文建议在 MON 回到 0.022 美元时买入"
+      ],
+      "fact": [
+        "The account recommended buying MON if it returned to $0.022.",
+        "해당 계정은 MON이 0.022달러에 돌아오면 매수하라고 권했습니다.",
+        "该账号明确建议在 MON 回到 0.022 美元时买入。"
+      ],
+      "question": [
+        "This is a conditional recommendation. The source does not document compensation.",
+        "조건부 매수 권유이며 출처에서 보수 관계는 확인되지 않습니다.",
+        "这是有条件的买入建议，来源未证实报酬关系。"
+      ],
+      "sources": [
+        [
+          "guru · @guruttdd · X",
+          "https://x.com/guruttdd/status/2104125554677154135"
+        ]
+      ]
+    },
+    {
+      "date": "2026-10-06",
+      "kind": "official",
+      "actor": "@monad",
+      "title": [
+        "Monad announces Robinhood listing",
+        "Monad가 Robinhood 상장을 공지",
+        "Monad 公布 Robinhood 上线 MON"
+      ],
+      "fact": [
+        "The official account announced that MON trading was live on Robinhood.",
+        "공식 계정은 Robinhood에서 MON 거래를 시작했다고 알렸습니다.",
+        "官方账号宣布 Robinhood 已上线 MON 交易。"
+      ],
+      "question": [
+        "The post announces availability and gives no price or return commitment.",
+        "거래 지원을 알리며 가격이나 수익을 약속하지 않습니다.",
+        "该帖告知交易渠道，没有承诺价格或回报。"
+      ],
+      "sources": [
+        [
+          "@monad · X",
+          "https://x.com/monad/status/2107459200267800889"
+        ]
+      ]
+    },
+    {
+      "date": "2026-11-23",
+      "kind": "commentary",
+      "actor": "@oak_xyz",
+      "title": [
+        "Post says the author bought MON before the unlock",
+        "작성자가 락업 해제 전 MON 매수를 언급",
+        "帖文称作者在解锁前买入 MON"
+      ],
+      "fact": [
+        "The author said they had completed a final buy before the MON unlock. The timestamp is for the linked edited version.",
+        "작성자는 MON 락업 해제 전 마지막 매수를 마쳤다고 밝혔습니다. 시각은 링크된 수정본 기준입니다.",
+        "作者自称在 MON 解锁前完成了最后一笔买入。时间对应所链接的编辑版本。"
+      ],
+      "question": [
+        "The trade is self-reported and its execution is unverified.",
+        "작성자 진술이며 실제 체결은 확인되지 않았습니다.",
+        "交易为作者自述，执行情况仍待核实。"
+      ],
+      "sources": [
+        [
+          "@oak_xyz · X",
+          "https://x.com/oak_xyz/status/2124925828240703696"
+        ]
+      ]
+    },
+    {
       date: "2025-11-24",
       kind: "official",
       actor: "@monad",
@@ -69,7 +473,10 @@ const records = {
         "재단의 비공개 유동성 제안과 Category Labs의 공개시장 매입 승인이 하나의 프로그램처럼 전달된 사례가 있었나요?",
         "是否有转述把基金会面向早期投资者的计划与 Category Labs 的公开市场购买授权混为一谈？",
       ],
-      sources: [["Monad Foundation · program results", "https://monad.xyz/blog/early-investor-liquidity-program"]],
+      sources: [
+        ["Monad Foundation · X", "https://x.com/monad/status/2089490691999043632"],
+        ["Monad Foundation · program results", "https://monad.xyz/blog/early-investor-liquidity-program"],
+      ],
     },
     {
       date: "2026-11-21",
@@ -257,3 +664,10 @@ const records = {
     },
   ],
 };
+
+records.timeline.sort((a, b) => {
+  const day = a.date.localeCompare(b.date);
+  if (day) return day;
+  const published = (item) => postArchive[item.sources[0][1].match(/\/status\/(\d+)$/)?.[1]]?.published ?? item.date;
+  return published(a).localeCompare(published(b));
+});
