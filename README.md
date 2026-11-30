@@ -32,4 +32,4 @@ https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.md
 
 ## Share public sources or ask a question
 
-Submit public links or corrections directly through the [website’s submission tab](https://mon-buyback-disclosure-review.vercel.app/#community). The website sends entries to a private review queue. Keep identifying information, account records, and nonpublic evidence for the regulator or your attorney.
+Use the [website’s submission form](https://mon-buyback-disclosure-review.vercel.app/#community) to share public links or corrections without an account. The link and description appear immediately as an unverified community lead. Readers can like or dislike published leads. Keep identifying information, account records, and nonpublic evidence for the regulator or your attorney.

@@ -32,4 +32,4 @@ https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.zh-CN.md
 
 ## 分享公开线索或提问
 
-通过[网页投稿入口](https://mon-buyback-disclosure-review.vercel.app/?lang=zh-CN#community)提交公开链接或勘误，材料进入私有审核队列。个人交易明细、身份资料和未公开证据请直接交给监管机构或律师。
+通过[网页投稿入口](https://mon-buyback-disclosure-review.vercel.app/?lang=zh-CN#community)匿名提交公开链接或勘误。链接和说明会立即公开，并标注为未经核实的社区线索。读者可以点赞或点踩。个人交易明细、身份资料和未公开证据请直接交给监管机构或律师。

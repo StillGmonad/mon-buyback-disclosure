@@ -11,13 +11,14 @@ const communityText = {
   handle: ["Public X handle", "공개 X 계정", "公开 X 账号"],
   source: ["Original public source URL", "공개 원본 링크", "公开原始来源链接"],
   details: ["What does the source show?", "자료에서 어떤 사실을 확인할 수 있나요?", "这份来源说明了什么？"],
-  consent: ["I am submitting public material and have excluded private identifying information.", "공개 자료만 제출하며 개인 식별 정보는 제외했습니다.", "我提交的是公开材料，且已去除个人身份资料。"],
-  private: ["You can submit without an account. Your original submission goes to a private review queue.", "계정 없이 제출할 수 있습니다. 제출 원문은 운영진이 비공개로 검토합니다.", "无需账号即可投稿。原始材料进入私有审核队列。"],
+  consent: ["I am sharing public material without private identifying information.", "개인 식별 정보가 없는 공개 자료만 공유합니다.", "我只分享公开资料，且已去除个人身份信息。"],
+  publication: ["No account is needed. Your link and description appear publicly as soon as you submit.", "계정 없이 제출할 수 있습니다. 제출 즉시 링크와 설명이 공개됩니다.", "无需登录。提交后，链接和说明会立即公开。"],
   pending: ["Sending…", "제출 중…", "正在提交…"],
-  submit: ["Send for review", "검토 요청", "提交审核"],
-  success: ["Received for private review.", "비공개 검토가 접수되었습니다.", "已收到，等待私下审核。"],
-  approved: ["Approved community evidence", "승인된 커뮤니티 자료", "审核通过的社区线索"],
-  empty: ["No community submissions have been approved yet.", "아직 승인된 커뮤니티 자료가 없습니다.", "暂无审核通过的社区线索。"],
+  submit: ["Publish lead", "제보 게시", "发布线索"],
+  success: ["Published.", "게시되었습니다.", "已发布。"],
+  leads: ["Community leads", "커뮤니티 제보", "社区线索"],
+  unverified: ["These leads come from visitors and are unverified. Votes reflect reader feedback.", "방문자가 제출한 미확인 제보입니다. 투표는 독자의 반응을 나타냅니다.", "这些是访客提交的未经核实线索。投票仅代表读者反馈。"],
+  empty: ["No community leads yet.", "아직 커뮤니티 제보가 없습니다.", "暂无社区线索。"],
   like: ["Like", "좋아요", "赞"],
   dislike: ["Dislike", "싫어요", "踩"],
   original: ["Open original source", "원본 보기", "查看原始来源"],
@@ -65,7 +66,6 @@ async function renderCommunity(container, languageIndex) {
 
   const status = element("p", "", "community-status");
   status.setAttribute("role", "status");
-  view.replaceChildren(submissionForm(phrase));
   const showError = (error) => {
     const labels = { limit: "limit", duplicate: "duplicate", invalid: "invalid", account_age: "age" };
     status.textContent = phrase(labels[error.message] ?? "failed");
@@ -89,43 +89,48 @@ async function renderCommunity(container, languageIndex) {
     account.append(element("p", "@" + state.viewer.login), sdkButton(button));
     if (!state.viewer.eligible) account.append(element("p", phrase("age")));
   }
-  const approved = element("section", "", "record community-evidence");
-  const renderApproved = (items) => {
-    approved.replaceChildren(element("h3", phrase("approved")), status);
-    if (account.children.length) approved.append(account);
-    if (!items.length) approved.append(element("p", phrase("empty")));
+  const leads = element("section", "", "record community-evidence");
+  const renderLeads = (items) => {
+    state.records = items;
+    leads.replaceChildren(element("h3", phrase("leads")), element("p", phrase("unverified"), "intake-hint"), status);
+    if (account.children.length) leads.append(account);
+    if (!items.length) leads.append(element("p", phrase("empty")));
     for (const item of items) {
       const card = element("article", "", "community-entry");
-      card.append(element("h4", item.title), element("p", item.summary), link(phrase("original"), item.source_url));
+      const source = link(phrase("original"), item.source_url);
+      source.rel = "ugc nofollow noreferrer";
+      card.append(element("h4", item.title || phrase(item.kind)), element("p", item.summary), source);
       const votes = element("div", "", "vote-buttons");
       for (const [choice, label, count] of [[1, "like", item.likes], [-1, "dislike", item.dislikes]]) {
         const button = makeButton(phrase(label) + " · " + count);
         button.setAttribute("aria-pressed", String(item.choice === choice));
-        button.disabled = !state.loginEnabled || Boolean(state.viewer && !state.viewer.eligible);
+        button.disabled = !state.canVote && !(state.loginEnabled && !state.viewer);
         button.addEventListener("click", async () => {
-          if (!state.viewer) {
+          if (state.loginEnabled && !state.viewer) {
             location.assign(loginUrl);
             return;
           }
-          for (const control of approved.querySelectorAll("button")) control.disabled = true;
+          for (const control of leads.querySelectorAll("button")) control.disabled = true;
           try {
             const result = await communityRequest("vote", { id: item.id, choice: item.choice === choice ? 0 : choice });
-            renderApproved(result.records);
-            approved.querySelector('[data-vote-id="' + item.id + ":" + choice + '"]')?.focus();
+            renderLeads(result.records);
+            leads.querySelector('[data-vote-id="' + item.id + ":" + choice + '"]')?.focus();
           } catch (error) {
             showError(error);
-            for (const control of approved.querySelectorAll("button")) control.disabled = false;
+            for (const control of leads.querySelectorAll("button")) control.disabled = false;
           }
         });
         button.dataset.voteId = item.id + ":" + choice;
         votes.append(sdkButton(button));
       }
       card.append(votes);
-      approved.append(card);
+      leads.append(card);
     }
   };
-  renderApproved(state.records);
-  view.append(approved);
+  renderLeads(state.records);
+  view.replaceChildren(submissionForm(phrase, true, (record) => {
+    renderLeads([record, ...state.records.filter((item) => item.id !== record.id)]);
+  }), leads);
 
   if (state.viewer?.moderator) {
     const moderation = element("section", "", "record");
@@ -175,7 +180,7 @@ function requiredText(tag, min, max) {
   return input;
 }
 
-function submissionForm(phrase, enabled = true) {
+function submissionForm(phrase, enabled, onPublished) {
   const form = element("form", "", "record community-form evidence-intake");
   form.method = "post";
   form.action = "/api/community?action=submit";
@@ -223,7 +228,7 @@ function submissionForm(phrase, enabled = true) {
     field(phrase("kind"), kind, "kind"), field(phrase("source"), source, "source"),
     handleField, field(phrase("details"), details, "details"), hiddenField, consentLabel, footer,
   );
-  form.append(element("p", phrase("private"), "intake-hint"), fields);
+  form.append(element("p", phrase("publication"), "intake-hint"), fields);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!enabled) return;
@@ -237,6 +242,7 @@ function submissionForm(phrase, enabled = true) {
       updateKind();
       status.dataset.state = "success";
       status.textContent = phrase("success") + " #" + result.id;
+      onPublished(result.record);
     } catch (error) {
       const labels = { limit: "limit", duplicate: "duplicate", invalid: "invalid", unconfigured: "unavailable" };
       status.dataset.state = "error";

@@ -32,4 +32,4 @@ https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/README.ko.md
 
 ## 공개 자료를 공유하거나 질문하기
 
-[웹사이트 자료 제출 탭](https://mon-buyback-disclosure-review.vercel.app/?lang=ko#community)에서 공개 링크와 정정을 제출하세요. 운영진이 비공개로 검토합니다. 개인정보 및 비공개 자료는 담당 기관 또는 본인의 변호사에게 직접 전달하세요.
+[웹사이트 제보 양식](https://mon-buyback-disclosure-review.vercel.app/?lang=ko#community)에서 공개 링크와 정정 내용을 익명으로 제출할 수 있습니다. 링크와 설명은 미확인 커뮤니티 제보로 즉시 공개되며 독자는 좋아요 또는 싫어요를 누를 수 있습니다. 개인정보 및 비공개 자료는 담당 기관 또는 본인의 변호사에게 직접 전달하세요.

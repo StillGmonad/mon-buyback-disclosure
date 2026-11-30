@@ -49,55 +49,68 @@ async function claim(sql, userId, action, limit) {
   return rows.length > 0;
 }
 
-async function list(sql, viewer) {
+async function list(sql, voterId) {
   return sql`SELECT s.id::text, s.kind, s.public_title AS title, s.public_summary AS summary, s.source_url,
     count(*) FILTER (WHERE v.choice = 1)::int AS likes,
     count(*) FILTER (WHERE v.choice = -1)::int AS dislikes,
-    coalesce(max(v.choice) FILTER (WHERE v.voter_id = ${viewer?.id ?? null}),0)::int AS choice
+    coalesce(max(v.choice) FILTER (WHERE v.voter_id = ${voterId}),0)::int AS choice
     FROM submissions s LEFT JOIN votes v ON v.submission_id = s.id
     WHERE s.status = 'approved' GROUP BY s.id
     ORDER BY s.reviewed_at DESC, s.id DESC LIMIT 100`;
 }
 
-async function submit(sql, viewer, data, req, settings, res) {
+function clientAddress(req) {
+  const address = req.headers["x-vercel-forwarded-for"];
+  const version = typeof address === "string" ? isIP(address) : 0;
+  if (!version) return null;
+  return version === 6 ? new URL("http://[" + address + "]").hostname.slice(1, -1) : address;
+}
+
+function anonymousVoter(address, secret) {
+  if (!address) return null;
+  const digest = createHmac("sha256", secret).update("vote:" + address).digest();
+  return String(-1n - (digest.readBigUInt64BE() >> 1n));
+}
+
+async function submit(sql, data, address, settings, res) {
   const { kind } = data;
   const handle = kind === "creator" ? str(data.handle, 2, 80) : "";
   const details = str(data.details, 12, 2500);
   const source = parseSource(data.source);
   if (!["creator", "evidence"].includes(kind) || handle === null || (kind === "creator" && !/^@?[A-Za-z0-9_]{1,30}$/.test(handle)) || !details || !source || data.consent !== true) return fail(res, 400, "invalid");
   if (data.website) return fail(res, 400, "invalid");
-  const address = req.headers["x-vercel-forwarded-for"];
-  if (typeof address !== "string" || !isIP(address)) return fail(res, 503, "temporarily_unavailable");
+  if (!address) return fail(res, 503, "temporarily_unavailable");
   const today = new Date().toISOString().slice(0, 10);
   const fingerprint = createHmac("sha256", settings.secret).update(today + ":" + address).digest("hex");
-  const key = createHash("sha256").update(JSON.stringify([kind, handle.toLowerCase(), source, details])).digest("hex");
+  const publicHandle = kind === "creator" ? "@" + handle.replace(/^@/, "").toLowerCase() : "";
+  const key = createHash("sha256").update(JSON.stringify([kind, publicHandle, source])).digest("hex");
   const rate = await sql`INSERT INTO submission_limits(day,visitor)
     VALUES ((now() AT TIME ZONE 'UTC')::date,${fingerprint})
     ON CONFLICT (day,visitor) DO UPDATE SET used = submission_limits.used + 1
     WHERE submission_limits.used < 3 RETURNING used`;
   if (!rate.length) return fail(res, 429, "limit");
-  const rows = await sql`INSERT INTO submissions (author_id,kind,handle,source_url,details,dedupe_key)
-    VALUES (${viewer?.id ?? null},${kind},${handle},${source},${details},${key})
-    ON CONFLICT DO NOTHING RETURNING id::text`;
+  const rows = await sql`INSERT INTO submissions (kind,handle,source_url,details,dedupe_key,status,public_title,public_summary,reviewed_at)
+    VALUES (${kind},${publicHandle},${source},${details},${key},'approved',${publicHandle},${details},now())
+    ON CONFLICT DO NOTHING RETURNING id::text, kind, public_title AS title, public_summary AS summary, source_url`;
   if (!rows.length) return fail(res, 409, "duplicate");
-  return res.status(201).json({ id: rows[0].id });
+  return res.status(201).json({ id: rows[0].id, record: { ...rows[0], likes: 0, dislikes: 0, choice: 0 } });
 }
 
-async function vote(sql, user, data, res) {
+async function vote(sql, voterId, data, res) {
   const id = identifier(data.id);
   const { choice } = data;
   if (!id || ![-1, 0, 1].includes(choice)) return fail(res, 400, "invalid");
-  if (!await claim(sql, user.id, "vote", 60)) return fail(res, 429, "limit");
+  if (!await claim(sql, voterId, "vote", 60)) return fail(res, 429, "limit");
   if (choice === 0) {
     await sql`DELETE FROM votes USING submissions s
-      WHERE votes.submission_id = s.id AND s.id = ${id} AND s.status = 'approved' AND voter_id = ${user.id}`;
+      WHERE votes.submission_id = s.id AND s.id = ${id} AND s.status = 'approved' AND voter_id = ${voterId}`;
   } else {
     const rows = await sql`INSERT INTO votes (submission_id,voter_id,choice)
-      SELECT s.id,${user.id},${choice} FROM submissions s WHERE s.id = ${id} AND s.status = 'approved'
+      SELECT s.id,${voterId},${choice} FROM submissions s WHERE s.id = ${id} AND s.status = 'approved'
       ON CONFLICT (submission_id,voter_id) DO UPDATE SET choice = EXCLUDED.choice RETURNING submission_id`;
     if (!rows.length) return fail(res, 404, "not_found");
   }
-  return res.status(200).json({ records: await list(sql, user) });
+  return res.status(200).json({ records: await list(sql, voterId) });
 }
 
 async function moderate(sql, data, res) {
@@ -129,14 +142,19 @@ export default async function handler(req, res) {
     if (action === "logout") return logout(res);
     const viewer = identify(req, settings);
     const sql = neon(settings.database);
+    const address = clientAddress(req);
+    const voterId = settings.loginEnabled ? (viewer?.id ?? null) : anonymousVoter(address, settings.secret);
     const eligible = Boolean(viewer && (viewer.moderator || Date.now() - Date.parse(viewer.created) >= oneWeek));
     if (action === "list") {
-      return res.status(200).json({ records: await list(sql, viewer), loginEnabled: settings.loginEnabled, viewer: viewer ? { login: viewer.login, moderator: viewer.moderator, eligible } : null });
+      return res.status(200).json({ records: await list(sql, voterId), loginEnabled: settings.loginEnabled, canVote: Boolean(voterId && (!settings.loginEnabled || eligible)), viewer: viewer ? { login: viewer.login, moderator: viewer.moderator, eligible } : null });
     }
-    if (action === "submit") {
+    if (action === "submit" || action === "vote") {
       const data = req.body;
       if (!req.headers["content-type"]?.startsWith("application/json") || !data || typeof data !== "object" || Array.isArray(data)) return fail(res, 400, "invalid");
-      return await submit(sql, viewer, data, req, settings, res);
+      if (action === "submit") return await submit(sql, data, address, settings, res);
+      if (!voterId) return settings.loginEnabled ? fail(res, 401, "signin") : fail(res, 503, "temporarily_unavailable");
+      if (settings.loginEnabled && !eligible) return fail(res, 403, "account_age");
+      return await vote(sql, voterId, data, res);
     }
     if (!viewer) return fail(res, 401, "signin");
     if (["queue", "moderate"].includes(action) && !viewer.moderator) return fail(res, 403, "forbidden");
@@ -149,7 +167,6 @@ export default async function handler(req, res) {
     if (!req.headers["content-type"]?.startsWith("application/json")) return fail(res, 415, "invalid");
     const data = req.body;
     if (!data || typeof data !== "object" || Array.isArray(data)) return fail(res, 400, "invalid");
-    if (action === "vote") return await vote(sql, viewer, data, res);
     return await moderate(sql, data, res);
   } catch {
     return fail(res, 503, "temporarily_unavailable");
