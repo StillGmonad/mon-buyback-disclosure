@@ -144,7 +144,13 @@ function makeRecord(entry, index) {
     const button = element("button", localized(["Highlight on chart", "차트에서 강조", "在 K 线上高亮"]), "show-on-chart");
     button.type = "button";
     button.setAttribute("aria-pressed", "false");
-    button.addEventListener("click", () => chooseEvent(index));
+    button.addEventListener("click", () => {
+      chooseEvent(index);
+      if (matchMedia("(max-width: 980px)").matches) {
+        setMobileView("chart");
+        document.querySelector(".price-plot").focus({ preventScroll: true });
+      }
+    });
     article.append(sdkButton(button));
     eventCards.set(index, article);
   }
@@ -159,18 +165,17 @@ document.title = localized([
 ]);
 text("title", ["Monad Foundation & Category Labs", "Monad 재단 및 Category Labs", "Monad 基金会与 Category Labs"]);
 text("summary", [
-  "A source-linked review of potential investor fraud involving MON disclosures, buyback statements, and promotion.",
-  "MON 공시, 매입 관련 발언, 홍보 활동과 관련한 잠재적 투자 사기 의혹을 공개 자료로 검토합니다.",
-  "依据公开原始材料，核查涉及 MON 披露、回购陈述和推广活动的潜在投资欺诈线索。",
+  "Public records on MON disclosures, buybacks, and potential investor fraud.",
+  "MON 공시와 매입, 잠재적 투자 사기 의혹에 관한 공개 기록입니다.",
+  "收录 MON 披露、回购与潜在投资欺诈线索的公开记录。",
 ]);
-text("cutoff", ["Daily MON/USD · UTC", "MON/USD 일별 · UTC", "MON/USD 日线 · UTC"]);
 text("mobile-chart", ["Chart", "차트", "K 线"]);
-text("mobile-content", ["Evidence & reporting", "자료 및 신고", "证据与举报"]);
+text("mobile-content", ["Evidence", "자료", "证据"]);
 text("timeline-link", ["Disclosures", "공시", "官方披露"]);
 text("creators-link", ["Creator posts", "창작자 게시물", "KOL 帖文"]);
 text("promotion-link", ["Promotions", "홍보 활동", "推广披露"]);
 text("submission-link", ["Submit evidence", "자료 제출", "提交线索"]);
-text("timeline-title", ["MON price and public statements", "MON 가격과 공개 발언", "MON 价格与公开陈述"]);
+text("timeline-title", ["MON / USD", "MON / USD", "MON / USD"]);
 text("disclosure-title", ["Official disclosures and founder statements", "공식 공시와 창업자 발언", "官方披露与创始人发言"]);
 text("creators-title", ["Creator and investor posts about MON", "MON 관련 창작자 및 투자자 게시물", "KOL 与投资者关于 MON 的帖文"]);
 text("promotion-title", ["Promotions and incentives", "홍보와 인센티브", "推广与激励记录"]);
@@ -198,13 +203,13 @@ for (const [index, entry] of records.timeline.entries()) {
 document.getElementById("promotion-records").replaceChildren(...records.promotion.map((entry) => makeRecord(entry)));
 for (const [code, url, name, scope] of agencies) {
   const item = element("li");
-  const card = element("a", "", "record agency-card");
+  const card = element("a", code, "agency-card");
   card.href = url;
   card.setAttribute("aria-label", localized(name));
-  const icon = element("span", code, "agency-icon");
-  icon.setAttribute("aria-hidden", "true");
-  card.append(icon, element("strong", localized(name)), element("span", localized(scope), "agency-scope"));
-  item.append(card);
+  card.title = localized(scope);
+  const button = sdkButton(card);
+  button.setAttribute("variant", "outline");
+  item.append(button);
   document.getElementById("agencies").append(item);
 }
 paginate(disclosures, "disclosures");

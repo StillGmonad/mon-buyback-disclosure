@@ -3,7 +3,7 @@
 const utcDay = 86_400_000;
 const firstDay = Date.parse("2025-11-24");
 const chartText = {
-  full: ["All days", "전체 기간", "全部日期"],
+  full: ["All days · UTC", "전체 기간 · UTC", "全部日期 · UTC"],
   chart: ["MON/USD daily chart and events", "MON/USD 일별 가격 및 사건", "MON/USD 日线与事件"],
   help: [
     "Select a date to read its prices, or an event marker to highlight a source.",
@@ -239,10 +239,12 @@ function buildPriceTimeline(root, entries, chooseEvent, openCard) {
     const date = toIndex(entry.date);
     readDay(date);
     const title = element("div", "", "selected-post");
-    const review = element("button", phrase("view"));
+    const review = element("button", phrase("view"), "view-evidence");
     review.type = "button";
     review.addEventListener("click", () => openCard(index));
-    title.append(element("strong", localized(entry.title)), sdkButton(review));
+    const action = sdkButton(review);
+    action.className = "mobile-evidence-link";
+    title.append(element("strong", localized(entry.title)), action);
     selection.append(element("p", phrase("selected"), "selection-label"), title);
     const nearby = markerGroups.find((group) => group.items.includes(index))?.items ?? [index];
     if (nearby.length <= 1) return;
