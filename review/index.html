@@ -7,14 +7,14 @@
   <meta name="referrer" content="no-referrer">
   <title>Monad Foundation &amp; Category Labs | Potential Fraud Review</title>
   <link rel="stylesheet" href="https://ui-sdk.dev/web@0.1.0-beta.20.css">
-  <link rel="stylesheet" href="style.css?v=ui-sdk">
+  <link rel="stylesheet" href="style.css?v=viewport">
   <script src="https://ui-sdk.dev/web@0.1.0-beta.20.js" type="module"></script>
   <script src="prices.js" defer></script>
   <script src="archive.js" defer></script>
   <script src="records.js" defer></script>
-  <script src="timeline.js?v=ui-sdk" defer></script>
-  <script src="community.js?v=ui-sdk" defer></script>
-  <script src="review.js?v=ui-sdk" defer></script>
+  <script src="timeline.js?v=viewport" defer></script>
+  <script src="community.js?v=viewport" defer></script>
+  <script src="review.js?v=viewport" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -37,41 +37,47 @@
       <p id="cutoff" class="cutoff"></p>
     </div>
   </header>
-  <main class="wrap">
-    <nav class="tabs" aria-label="Sections">
-      <a id="timeline-link" href="#timeline"></a>
-      <a id="creators-link" href="#creator-posts"></a>
-      <a id="promotion-link" href="#promotion"></a>
-      <a id="reporting-link" href="#reporting"></a>
-      <a id="submission-link" href="#community"></a>
+  <main class="wrap workstation" data-mobile-view="chart">
+    <nav class="mobile-views" aria-label="Workspace view">
+      <ui-button><button id="mobile-chart" type="button" aria-pressed="true" aria-controls="timeline"></button></ui-button>
+      <ui-button><button id="mobile-content" type="button" aria-pressed="false" aria-controls="content-pane"></button></ui-button>
     </nav>
-    <section class="page-section" id="timeline" aria-labelledby="timeline-title">
+    <section class="screen-chart" id="timeline" aria-labelledby="timeline-title">
       <h2 id="timeline-title"></h2>
       <div id="price-timeline"></div>
-      <noscript><p><a href="https://github.com/StillGmonad/mon-buyback-disclosure">Read the source materials on GitHub</a>.</p></noscript>
+      <noscript><a href="https://github.com/StillGmonad/mon-buyback-disclosure">Read the source materials on GitHub</a>.</noscript>
     </section>
-    <section class="page-section" aria-labelledby="disclosure-title">
-      <h2 id="disclosure-title"></h2>
-      <ui-timeline id="disclosure-records" class="records-grid" orientation="horizontal" loop="false" aria-labelledby="disclosure-title"></ui-timeline>
-    </section>
-    <section class="page-section" id="creator-posts" aria-labelledby="creators-title">
-      <h2 id="creators-title"></h2>
-      <p class="section-note" id="creators-summary"></p>
-      <ui-timeline id="creator-records" class="records-grid" orientation="horizontal" loop="false" aria-labelledby="creators-title"></ui-timeline>
-    </section>
-    <section class="page-section" id="promotion" aria-labelledby="promotion-title">
-      <h2 id="promotion-title"></h2>
-      <p class="section-note" id="promotion-summary"></p>
-      <div id="promotion-records" class="records-grid"></div>
-    </section>
-    <section class="page-section" id="reporting" aria-labelledby="official-title">
-      <h2 id="official-title">Official U.S. reporting</h2>
-      <ul id="agencies" class="agency-grid"></ul>
-      <a id="report-link" href="https://stillgmonad.github.io/mon-buyback-disclosure/"></a>
-    </section>
-    <section class="page-section submission-section" id="community" aria-labelledby="submission-title">
-      <h2 id="submission-title"></h2>
-      <div id="community-form"></div>
+    <section class="screen-content" id="content-pane" aria-label="Evidence and reporting">
+      <ui-tabs id="review-tabs" default-value="disclosures">
+        <ui-tabs-list class="review-tab-list" aria-label="Evidence sections">
+          <ui-tabs-tab value="disclosures"><button id="timeline-link" type="button"></button></ui-tabs-tab>
+          <ui-tabs-tab value="creator-posts"><button id="creators-link" type="button"></button></ui-tabs-tab>
+          <ui-tabs-tab value="promotion"><button id="promotion-link" type="button"></button></ui-tabs-tab>
+          <ui-tabs-tab value="reporting"><button id="reporting-link" type="button"></button></ui-tabs-tab>
+          <ui-tabs-tab value="community"><button id="submission-link" type="button"></button></ui-tabs-tab>
+        </ui-tabs-list>
+        <ui-tabs-panel value="disclosures" class="review-panel">
+          <h2 id="disclosure-title"></h2>
+          <ui-timeline id="disclosure-records" class="screen-records" orientation="horizontal" loop="false" aria-labelledby="disclosure-title"></ui-timeline>
+        </ui-tabs-panel>
+        <ui-tabs-panel value="creator-posts" class="review-panel" hidden>
+          <h2 id="creators-title"></h2>
+          <ui-timeline id="creator-records" class="screen-records" orientation="horizontal" loop="false" aria-labelledby="creators-title"></ui-timeline>
+        </ui-tabs-panel>
+        <ui-tabs-panel value="promotion" class="review-panel" hidden>
+          <h2 id="promotion-title"></h2>
+          <div id="promotion-records" class="screen-records"></div>
+        </ui-tabs-panel>
+        <ui-tabs-panel value="reporting" class="review-panel" hidden>
+          <h2 id="official-title"></h2>
+          <ul id="agencies" class="agency-grid"></ul>
+          <a id="report-link" href="https://stillgmonad.github.io/mon-buyback-disclosure/"></a>
+        </ui-tabs-panel>
+        <ui-tabs-panel value="community" class="review-panel" hidden>
+          <h2 id="submission-title"></h2>
+          <div id="community-form"></div>
+        </ui-tabs-panel>
+      </ui-tabs>
     </section>
   </main>
 </body>

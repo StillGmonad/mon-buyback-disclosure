@@ -30,7 +30,7 @@ const toIndex = (date) => Math.round((Date.parse(date) - firstDay) / utcDay);
 const fromIndex = (index) => firstDay + index * utcDay;
 const todayIndex = () => Math.max(0, Math.floor((Date.now() - firstDay) / utcDay));
 
-function buildPriceTimeline(root, entries, chooseEvent) {
+function buildPriceTimeline(root, entries, chooseEvent, openCard) {
   const phrase = (key) => localized(chartText[key]);
   const prices = new Map(priceSnapshot.candles.map(([date, ...candle]) => [toIndex(date), candle]));
   const formatDate = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
@@ -135,8 +135,8 @@ function buildPriceTimeline(root, entries, chooseEvent) {
     const margin = Math.max((highest - lowest) * .035, highest * .004, .00002);
     const max = highest + margin;
     const min = Math.max(0, lowest - margin);
-    const top = 42;
-    const bottom = height - 30;
+    const top = Math.min(42, height * .26);
+    const bottom = Math.max(top + 1, height - 28);
     const y = (price) => bottom - (price - min) / (max - min) * (bottom - top);
     const gridRows = height < 500 ? 6 : 8;
     ctx.font = "12px system-ui, sans-serif";
@@ -239,7 +239,10 @@ function buildPriceTimeline(root, entries, chooseEvent) {
     const date = toIndex(entry.date);
     readDay(date);
     const title = element("div", "", "selected-post");
-    title.append(element("strong", localized(entry.title)), link(phrase("view"), "#event-" + index));
+    const review = element("button", phrase("view"));
+    review.type = "button";
+    review.addEventListener("click", () => openCard(index));
+    title.append(element("strong", localized(entry.title)), sdkButton(review));
     selection.append(element("p", phrase("selected"), "selection-label"), title);
     const nearby = markerGroups.find((group) => group.items.includes(index))?.items ?? [index];
     if (nearby.length <= 1) return;

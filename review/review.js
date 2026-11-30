@@ -46,6 +46,55 @@ const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZo
 const eventCards = new Map();
 let selectedEvent = null;
 let timeline;
+const panels = new Map();
+
+function setMobileView(view) {
+  document.querySelector(".workstation").dataset.mobileView = view;
+  document.getElementById("mobile-chart").setAttribute("aria-pressed", String(view === "chart"));
+  document.getElementById("mobile-content").setAttribute("aria-pressed", String(view === "content"));
+}
+
+function openPanel(name, exposeOnMobile = true) {
+  const tabs = document.getElementById("review-tabs");
+  tabs.value = name;
+  for (const panel of tabs.querySelectorAll("ui-tabs-panel")) {
+    panel.hidden = panel.getAttribute("value") !== name;
+  }
+  if (exposeOnMobile) setMobileView("content");
+}
+
+function openCard(index, exposeOnMobile = true) {
+  const isCreator = records.timeline[index].kind === "commentary";
+  const name = isCreator ? "creator-posts" : "disclosures";
+  const pager = panels.get(name);
+  pager.show(pager.items.findIndex((item) => item.querySelector("article")?.id === "event-" + index));
+  openPanel(name, exposeOnMobile);
+}
+
+function paginate(container, name) {
+  const items = [...container.children];
+  let position = 0;
+  const controls = element("div", "", "record-pager");
+  const counter = element("output");
+  counter.setAttribute("aria-live", "polite");
+  const previous = element("button", localized(["Previous", "이전", "上一条"]));
+  const next = element("button", localized(["Next", "다음", "下一条"]));
+  previous.type = next.type = "button";
+  controls.append(sdkButton(previous), counter, sdkButton(next));
+  container.after(controls);
+  function show(index) {
+    if (index < 0 || index >= items.length) return;
+    position = index;
+    items.forEach((item, i) => { item.hidden = i !== position; });
+    previous.parentElement.toggleAttribute("disabled", position === 0);
+    next.parentElement.toggleAttribute("disabled", position === items.length - 1);
+    counter.textContent = (position + 1) + " / " + items.length;
+  }
+  previous.addEventListener("click", () => show(position - 1));
+  next.addEventListener("click", () => show(position + 1));
+  panels.set(name, { items, show });
+  show(0);
+}
 
 function chooseEvent(index) {
   if (selectedEvent !== null) {
@@ -60,6 +109,7 @@ function chooseEvent(index) {
     current.querySelector(".show-on-chart").setAttribute("aria-pressed", "true");
   }
   timeline.showEvent(index);
+  if (index !== null) openCard(index, false);
 }
 
 function makeRecord(entry, index) {
@@ -114,7 +164,9 @@ text("summary", [
   "依据公开原始材料，核查涉及 MON 披露、回购陈述和推广活动的潜在投资欺诈线索。",
 ]);
 text("cutoff", ["Daily MON/USD · UTC", "MON/USD 일별 · UTC", "MON/USD 日线 · UTC"]);
-text("timeline-link", ["Timeline", "연표", "时间线"]);
+text("mobile-chart", ["Chart", "차트", "K 线"]);
+text("mobile-content", ["Evidence & reporting", "자료 및 신고", "证据与举报"]);
+text("timeline-link", ["Disclosures", "공시", "官方披露"]);
 text("creators-link", ["Creator posts", "창작자 게시물", "KOL 帖文"]);
 text("promotion-link", ["Promotions", "홍보 활동", "推广披露"]);
 text("reporting-link", ["U.S. reporting", "미국 신고 창구", "美国举报入口"]);
@@ -122,17 +174,7 @@ text("submission-link", ["Submit evidence", "자료 제출", "提交线索"]);
 text("timeline-title", ["MON price and public statements", "MON 가격과 공개 발언", "MON 价格与公开陈述"]);
 text("disclosure-title", ["Official disclosures and founder statements", "공식 공시와 창업자 발언", "官方披露与创始人发言"]);
 text("creators-title", ["Creator and investor posts about MON", "MON 관련 창작자 및 투자자 게시물", "KOL 与投资者关于 MON 的帖文"]);
-text("creators-summary", [
-  "Original posts include purchase recommendations, self-reported trades, and disclosed investments.",
-  "원문에는 매수 권유, 거래에 관한 본인 진술, 공개된 투자 관계가 포함됩니다.",
-  "原帖包括买入建议、交易自述及公开披露的投资关系。",
-]);
 text("promotion-title", ["Promotions and incentives", "홍보와 인센티브", "推广与激励记录"]);
-text("promotion-summary", [
-  "These sources document public programs and a disclosed partnership.",
-  "공개 자료에서 확인되는 프로그램과 파트너십을 정리했습니다.",
-  "收录有公开依据的推广、激励计划和已披露的合作。",
-]);
 text("official-title", ["Official U.S. reporting", "미국 공식 신고 창구", "美国官方举报入口"]);
 text("report-link", ["Prepare a report", "신고서 작성", "准备举报草稿"]);
 text("submission-title", ["Submit a lead", "자료 제출", "提交线索"]);
@@ -164,5 +206,35 @@ for (const [code, url, name, scope] of agencies) {
   item.append(card);
   document.getElementById("agencies").append(item);
 }
-timeline = buildPriceTimeline(document.getElementById("price-timeline"), records.timeline, chooseEvent);
-renderCommunity(document.getElementById("community-form"), localeIndex);
+paginate(disclosures, "disclosures");
+paginate(creators, "creator-posts");
+paginate(document.getElementById("promotion-records"), "promotion");
+timeline = buildPriceTimeline(document.getElementById("price-timeline"), records.timeline, chooseEvent, openCard);
+document.getElementById("mobile-chart").addEventListener("click", () => setMobileView("chart"));
+document.getElementById("mobile-content").addEventListener("click", () => setMobileView("content"));
+
+const reviewTabs = document.getElementById("review-tabs");
+reviewTabs.addEventListener("valuechange", (event) => {
+  const value = event.detail.value;
+  for (const panel of reviewTabs.querySelectorAll("ui-tabs-panel")) {
+    panel.hidden = panel.getAttribute("value") !== value;
+  }
+});
+let intakeLoaded = false;
+function loadIntake() {
+  if (intakeLoaded) return;
+  intakeLoaded = true;
+  renderCommunity(document.getElementById("community-form"), localeIndex);
+}
+function routePanel() {
+  const name = location.hash.slice(1);
+  if (["disclosures", "creator-posts", "promotion", "reporting", "community"].includes(name)) openPanel(name);
+  if (name === "community") loadIntake();
+}
+document.getElementById("submission-link").addEventListener("click", loadIntake);
+reviewTabs.addEventListener("valuechange", (event) => {
+  if (event.detail.value === "community") loadIntake();
+});
+customElements.whenDefined("ui-tabs").then(routePanel);
+routePanel();
+window.addEventListener("hashchange", routePanel);
