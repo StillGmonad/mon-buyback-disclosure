@@ -31,9 +31,9 @@ const sections = {
     tab: ["Submit evidence", "자료 제출", "提交证据"],
     title: ["Submit evidence for review", "검토할 자료 제출", "提交待核查线索"],
     summary: [
-      "Send original public sources to moderators first. Approved summaries can be voted on by GitHub users. Votes measure community feedback.",
-      "원본 공개 자료를 먼저 운영진에게 보내세요. 승인된 요약에 GitHub 사용자가 투표할 수 있습니다.",
-      "先把公开原始来源提交给审核者。审核通过的摘要可由 GitHub 用户投票，票数反映社区反馈。",
+      "Share a public post, promotion, or other source with the people reviewing the evidence.",
+      "공개 게시물, 홍보 자료 또는 그 밖의 출처를 검토자에게 제출하세요.",
+      "提交公开帖文、推广内容或其他原始来源，供审核者核对。",
     ],
   },
   promotion: {

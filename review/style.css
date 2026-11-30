@@ -129,3 +129,34 @@ h3 { margin: 7px 0 2px; line-height: 1.25; font-size: 1.11rem; }
 .layout > section, #records { min-width: 0; }
 #event-list { position: relative; max-width: 100%; overscroll-behavior-inline: contain; }
 #event-list ui-timeline-item { position: relative; min-width: 0; }
+
+.evidence-intake { padding: 18px; }
+.intake-hint { color: var(--muted); margin-bottom: 12px; }
+.intake-fields {
+  display: grid;
+  grid-template-columns: minmax(185px, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 13px 16px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.intake-fields > label { margin: 0; }
+.intake-fields > label:not(:nth-child(-n + 2)), .intake-actions { grid-column: 1 / -1; }
+.intake-fields > label > :is(input:not([type="checkbox"]), select) { min-height: 44px; }
+.intake-fields > label > :is(input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.intake-fields > label.consent { font-size: .9rem; color: var(--muted); }
+.intake-actions { display: flex; flex-wrap: wrap; gap: 9px 14px; align-items: center; }
+#community .intake-actions button { min-height: 44px; padding: 7px 16px; }
+.intake-actions .community-status { margin: 0; }
+.intake-actions .community-status[data-state="success"] { color: #215947; }
+.intake-actions .community-status[data-state="error"] { color: #8b3940; }
+.community-evidence h3 { margin: 0 0 9px; }
+.community-account { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; font-size: .9rem; margin: 0 0 9px; }
+.community-entry { border-top: 1px solid var(--rule); padding: 12px 0; }
+.community-entry > a { display: inline-block; margin-top: 5px; }
+@media (max-width: 620px) {
+  .evidence-intake { padding: 13px; }
+  .intake-fields { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+}

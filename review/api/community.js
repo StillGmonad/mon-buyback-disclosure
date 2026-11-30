@@ -62,7 +62,7 @@ async function list(sql, viewer) {
 async function submit(sql, viewer, data, req, settings, res) {
   const { kind } = data;
   const handle = kind === "creator" ? str(data.handle, 2, 80) : "";
-  const details = str(data.details, 30, 2500);
+  const details = str(data.details, 12, 2500);
   const source = parseSource(data.source);
   if (!["creator", "evidence"].includes(kind) || handle === null || (kind === "creator" && !/^@?[A-Za-z0-9_]{1,30}$/.test(handle)) || !details || !source || data.consent !== true) return fail(res, 400, "invalid");
   if (data.website) return fail(res, 400, "invalid");
