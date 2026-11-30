@@ -4,7 +4,7 @@ const communityText = {
   login: ["Sign in to vote with GitHub", "GitHub로 로그인하여 투표", "使用 GitHub 登录投票"],
   logout: ["Sign out", "로그아웃", "退出登录"],
   loading: ["Loading community evidence…", "커뮤니티 자료 불러오는 중…", "正在加载社区线索…"],
-  unavailable: ["Community submissions are currently unavailable. You can use the official reporting links on this page.", "현재 커뮤니티 제출을 이용할 수 없습니다. 이 페이지의 공식 신고 링크를 이용해 주세요.", "社区投稿目前不可用，可使用本页的官方举报入口。"],
+  unavailable: ["Evidence intake is offline.", "현재 자료 제출을 이용할 수 없습니다.", "投稿服务暂未接通。"],
   creator: ["Creator promotion lead", "창작자 홍보 관련 제보", "KOL 推广线索"],
   evidence: ["Other evidence", "기타 자료", "其他潜在证据"],
   kind: ["Submission type", "자료 유형", "线索类型"],
@@ -86,7 +86,7 @@ async function renderCommunity(container, languageIndex) {
         showError(error);
       }
     });
-    account.append(element("p", "@" + state.viewer.login), button);
+    account.append(element("p", "@" + state.viewer.login), sdkButton(button));
     if (!state.viewer.eligible) account.append(element("p", phrase("age")));
   }
   const approved = element("section", "", "record community-evidence");
@@ -118,7 +118,7 @@ async function renderCommunity(container, languageIndex) {
           }
         });
         button.dataset.voteId = item.id + ":" + choice;
-        votes.append(button);
+        votes.append(sdkButton(button));
       }
       card.append(votes);
       approved.append(card);
@@ -148,8 +148,22 @@ function makeButton(label, type = "button") {
 
 function field(label, control, name) {
   control.name = name;
-  const wrapper = element("label", label);
-  wrapper.append(control);
+  if (control.type === "checkbox") {
+    const nativeLabel = element("label", label);
+    nativeLabel.append(control);
+    return nativeLabel;
+  }
+  control.setAttribute("aria-label", label);
+  const wrapper = element("ui-field", "", "form-field");
+  wrapper.append(element("ui-field-label", label));
+  const tag = { INPUT: "ui-input", TEXTAREA: "ui-textarea" }[control.tagName];
+  if (tag) {
+    const widget = element(tag);
+    widget.append(control);
+    wrapper.append(widget);
+  } else {
+    wrapper.append(control);
+  }
   return wrapper;
 }
 
@@ -190,13 +204,15 @@ function submissionForm(phrase, enabled = true) {
   const hiddenField = field("Website", website, "website");
   hiddenField.hidden = true;
   const submit = makeButton(phrase("submit"), "submit");
-  const status = element("p", enabled ? "" : phrase("unavailable"), "community-status");
+  const status = element("p", "", "community-status");
   status.setAttribute("role", "status");
-  if (!enabled) status.dataset.state = "error";
   const fields = element("fieldset", "", "intake-fields");
   fields.disabled = !enabled;
   const footer = element("div", "", "intake-actions");
-  footer.append(submit, status);
+  const submitAction = sdkButton(submit);
+  submitAction.setAttribute("focusable-when-disabled", "");
+  footer.append(submitAction, status);
+  if (!enabled) form.append(element("p", phrase("unavailable"), "intake-offline"));
   const updateKind = () => {
     handleField.hidden = kind.value !== "creator";
     handle.disabled = handleField.hidden;
@@ -211,6 +227,7 @@ function submissionForm(phrase, enabled = true) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!enabled) return;
+    submitAction.setAttribute("disabled", "");
     submit.disabled = true;
     submit.textContent = phrase("pending");
     status.textContent = "";
@@ -225,6 +242,7 @@ function submissionForm(phrase, enabled = true) {
       status.dataset.state = "error";
       status.textContent = phrase(labels[error.message] ?? "failed");
     } finally {
+      submitAction.removeAttribute("disabled");
       submit.disabled = false;
       submit.textContent = phrase("submit");
     }
@@ -241,10 +259,10 @@ function moderationForm(item, phrase, status, showError) {
   summary.rows = 3;
   form.append(element("p", "#" + item.id + " · " + phrase(item.kind)), element("p", item.handle), element("p", item.details), link(phrase("original"), item.source_url));
   if (item.status === "pending") {
-    form.append(field(phrase("publicTitle"), title, "title"), field(phrase("publicSummary"), summary, "summary"), makeButton(phrase("approve"), "submit"));
+    form.append(field(phrase("publicTitle"), title, "title"), field(phrase("publicSummary"), summary, "summary"), sdkButton(makeButton(phrase("approve"), "submit")));
   }
   const reject = makeButton(phrase(item.status === "pending" ? "reject" : "retract"));
-  form.append(reject);
+  form.append(sdkButton(reject));
 
   const decide = async (decision) => {
     for (const control of form.querySelectorAll("button")) control.disabled = true;
