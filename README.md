@@ -2,6 +2,8 @@
 
 **English** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md)
 
+[Disclosure timeline and promotion review](https://stillgmonad.github.io/mon-buyback-disclosure/review/)
+
 Did Category Labs' statements about discretionary MON open-market purchases materially mislead investors? This independent repository collects public sources and helps people report specific concerns in their own words. Whether a statement violated a law remains a question for the relevant authority.
 
 ## Choose an official reporting channel

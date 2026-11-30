@@ -2,6 +2,8 @@
 
 [English](README.md) · [한국어](README.ko.md) · **简体中文**
 
+[查看披露时间线和推广核查](https://stillgmonad.github.io/mon-buyback-disclosure/review/?lang=zh-CN)
+
 Category Labs 关于 MON 酌情公开市场回购的公告或后续陈述，是否在重大事实方面误导了投资者？本仓库整理公开材料，帮助每个人用自己的证据表达疑虑。是否违法由有权机构认定。
 
 ## 选择官方举报入口

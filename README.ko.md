@@ -2,6 +2,8 @@
 
 [English](README.md) · **한국어** · [简体中文](README.zh-CN.md)
 
+[공시 연표와 홍보 관계 검토](https://stillgmonad.github.io/mon-buyback-disclosure/review/?lang=ko)
+
 Category Labs의 재량적 MON 공개시장 매입 관련 발표나 후속 발언이 중요한 사실에 관해 투자자에게 오해를 불러일으켰는지 검토합니다. 이 독립 저장소는 공개 자료를 모으고 각자가 근거를 갖춰 우려를 전달하도록 돕습니다. 위법 여부는 관할 기관이 판단합니다.
 
 ## 공식 신고 창구
