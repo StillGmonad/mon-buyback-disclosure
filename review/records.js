@@ -462,6 +462,99 @@ const records = {
       ],
     },
   ],
+  // Appended separately so previously shared event links keep their record IDs.
+  additionalCommentary: [
+    {
+      date: "2026-02-05",
+      kind: "commentary",
+      actor: "u/MirthMan732",
+      title: ["Reddit post reads the $30M plan as a bullish signal", "레딧 글, 3,000만 달러 계획을 강세 신호로 해석", "Reddit 帖文把 3,000 万美元计划视为利好"],
+      fact: [
+        "The author interpreted the discretionary purchase plan and reported spot inflows as signs of demand. The post speculated about institutional buying without identifying the buyers.",
+        "작성자는 재량 매입 계획과 자신이 관찰한 현물 자금 유입을 수요 신호로 해석했습니다. 기관 매수를 추측했으나 매수 주체를 확인하지는 않았습니다.",
+        "作者把酌情回购计划和其观察到的现货资金流入视为需求信号，并推测可能有机构买入，未确认实际买家。",
+      ],
+      sources: [["MirthMan732 · Reddit", "https://www.reddit.com/r/Monad/comments/1qwnlfu/the_market_is_bleeding_so_why_is_mon_showing/"]],
+    },
+    {
+      date: "2026-05-31",
+      kind: "commentary",
+      actor: "u/PopCornMaxi",
+      title: ["Comment discusses buybacks as a way to absorb selling", "댓글, 매입을 매도 압력 완화 수단으로 해석", "评论把回购视为缓解抛压的手段"],
+      fact: [
+        "In a discussion about changing MON tokenomics, the commenter argued that the $80M purchase authorization could help absorb selling around unlocks and questioned the need to restructure the schedule.",
+        "MON 토큰 이코노미 변경 논의에서 작성자는 8,000만 달러 매입 한도가 락업 해제 시 매도 압력을 일부 흡수할 수 있다고 보고 일정 개편의 필요성에 의문을 제기했습니다.",
+        "在一场关于调整 MON 代币机制的讨论中，评论者认为 8,000 万美元回购授权可能吸收部分解锁抛压，并质疑是否需要重设解锁安排。",
+      ],
+      sources: [["PopCornMaxi · Reddit", "https://www.reddit.com/r/Monad/comments/1tslbfq/comment/oowf43b/"]],
+    },
+    {
+      date: "2026-08-13",
+      kind: "commentary",
+      actor: "Dev · @solanageek",
+      title: ["Creator cites the $80M announcement in a bullish case", "콘텐츠 제작자, 강세 전망에 8,000만 달러 발표 인용", "博主引用 8,000 万美元公告支持其看多观点"],
+      fact: [
+        "The author cited the purchase announcement alongside ecosystem projects and growth metrics while encouraging readers to take a longer-term view of Monad.",
+        "작성자는 매입 발표, 생태계 프로젝트, 성장 지표를 함께 제시하며 Monad를 장기적인 관점에서 보라고 권했습니다.",
+        "作者把回购公告与生态项目和增长数据并列，建议读者从长期角度看待 Monad。",
+      ],
+      sources: [["Dev · X", "https://x.com/solanageek/status/2087796272539574386"]],
+    },
+    {
+      date: "2026-11-17",
+      kind: "commentary",
+      actor: "Alea Research",
+      title: ["Research report distinguishes authorization from disclosed purchases", "리서치 보고서, 매입 한도와 공개된 매입 실적을 구분", "研究报告区分回购授权与已披露的买入"],
+      fact: [
+        "Alea's Q3 report said Category Labs had disclosed no purchases under its program at the time of publication. It separately analyzed the November unlock and the Foundation's offer for locked investor tokens.",
+        "Alea의 3분기 보고서는 발행 시점까지 Category Labs가 프로그램에 따른 매입 실적을 공개하지 않았다고 설명했습니다. 11월 락업 해제와 재단의 초기 투자자 대상 매입 제안은 별도로 분석했습니다.",
+        "Alea 第三季度报告称，截至报告发布时，Category Labs 尚未披露该计划下的买入。报告另行分析了 11 月解锁和基金会针对早期投资者的锁定代币收购邀约。",
+      ],
+      sources: [["Alea · Q3 research", "https://www.alearesearch.io/reports/benchmark/monad-q3-2026"]],
+    },
+    {
+      date: "2026-11-18",
+      kind: "commentary",
+      actor: "SOULSTAR444 · @soulstar4488",
+      title: ["Reply describes the authorization as an $80M commitment", "답글, 8,000만 달러 매입 상한을 확정 약속으로 표현", "回复把 8,000 万美元回购上限表述为承诺"],
+      fact: [
+        "The commenter argued that MON was undervalued and described Category Labs as having committed $80M. The company announcement sets a discretionary maximum and makes no commitment to purchase a specific amount.",
+        "작성자는 MON이 저평가됐다고 주장하며 Category Labs가 8,000만 달러를 약속했다고 표현했습니다. 회사 발표는 재량 매입 한도를 정했고 특정 금액만큼 매입하겠다고 약속하지 않았습니다.",
+        "评论者认为 MON 被低估，并称 Category Labs 承诺投入 8,000 万美元。公司公告给出的是酌情购买上限，未承诺买入特定金额或数量。",
+      ],
+      sources: [
+        ["SOULSTAR444 · X", "https://x.com/soulstar4488/status/2122993017166442952"],
+        ["Category Labs · authorization update", "https://x.com/category_xyz/status/2049602286159106223"],
+      ],
+    },
+    {
+      date: "2026-11-24",
+      kind: "commentary",
+      actor: "WOLVEXAID",
+      title: ["Binance Square post watches wallet outflows and buyback execution", "바이낸스 스퀘어 글, 지갑 유출과 매입 집행을 관찰", "币安广场作者关注钱包流出和回购执行"],
+      fact: [
+        "On unlock day, the author highlighted team and investor wallet outflows and whether the buyback authorization would be used. The post did not assume the newly unlocked tokens would be sold immediately.",
+        "락업 해제 당일 작성자는 팀과 투자자 지갑의 유출, 그리고 매입 한도의 실제 사용 여부를 관찰할 항목으로 꼽았습니다. 해제된 토큰이 즉시 매도된다고 가정하지 않았습니다.",
+        "解锁当天，作者把团队和投资者钱包流出、回购授权是否执行列为观察重点，并未假定解锁代币会立即出售。",
+      ],
+      sources: [["WOLVEXAID · Binance Square", "https://www.binance.bh/en/square/post/391614201823100"]],
+    },
+    {
+      date: "2026-11-30",
+      kind: "commentary",
+      actor: "@whitesocks256",
+      title: ["X user asks whether the $80M program will be used", "X 이용자, 8,000만 달러 매입 계획의 실행 여부를 질문", "X 用户追问 8,000 万美元回购计划是否会执行"],
+      fact: [
+        "The author asked James Hunsaker whether Category Labs would follow through on the year-end authorization. The question prompted the co-founder's public reply about disclosure timing.",
+        "작성자는 James Hunsaker에게 Category Labs가 연말까지 매입 계획을 실행할 것인지 물었습니다. 공동 창업자는 추가 공개 시점에 대한 견해를 답했습니다.",
+        "作者向 James Hunsaker 询问 Category Labs 是否会在年底前执行回购，并引出了这位联合创始人关于披露时间的公开回复。",
+      ],
+      sources: [
+        ["Question · X", "https://x.com/whitesocks256/status/2127258267730792719"],
+        ["James Hunsaker · reply on X", "https://x.com/_jhunsaker/status/2127260651768668406"],
+      ],
+    },
+  ],
   promotion: [
     {
       kind: "incentive",

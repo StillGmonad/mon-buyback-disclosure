@@ -47,7 +47,7 @@ function prependIcon(control, name) {
 }
 
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
-const chartEntries = records.timeline.concat(records.promotion.filter((entry) => entry.date));
+const chartEntries = records.timeline.concat(records.promotion.filter((entry) => entry.date), records.additionalCommentary);
 const eventCards = new Map();
 let activePanel = "disclosures";
 let timeline;
@@ -237,7 +237,7 @@ text("promotion-link", ["Promotions", "홍보 활동", "推广记录"]);
 text("submission-link", ["Share a public lead", "공개 제보 공유", "分享公开线索"]);
 text("timeline-title", ["MON historical price (USD)", "MON 과거 가격 (USD)", "MON 历史价格（美元）"]);
 text("disclosure-title", ["Announcements and founder responses", "공식 발표와 창업자 답변", "官方公告与创始人回应"]);
-text("creators-title", ["Posts by creators and investors", "콘텐츠 제작자와 투자자의 게시물", "博主与投资者的帖文"]);
+text("creators-title", ["Public posts and research", "공개 게시물 및 리서치", "公开帖文与研究"]);
 text("promotion-title", ["Promotions and incentives", "홍보와 인센티브", "推广与激励计划"]);
 text("official-title", ["Official U.S. reporting", "미국 공식 신고", "美国官方举报"]);
 text("report-link", ["Prepare a regulator tip", "공식 신고 초안 작성", "准备监管举报草稿"]);
@@ -258,8 +258,12 @@ window.addEventListener("hashchange", syncLanguageLinks);
 const disclosures = document.getElementById("disclosure-records");
 const creators = document.getElementById("creator-records");
 for (const [index, entry] of records.timeline.entries()) {
-  (entry.kind === "commentary" ? creators : disclosures).append(makeRecord(entry, index));
+  if (entry.kind !== "commentary") disclosures.append(makeRecord(entry, index));
 }
+const commentary = chartEntries.map((entry, index) => ({ entry, index }))
+  .filter(({ entry }) => entry.kind === "commentary")
+  .sort((a, b) => b.entry.date.localeCompare(a.entry.date) || b.index - a.index);
+creators.replaceChildren(...commentary.map(({ entry, index }) => makeRecord(entry, index)));
 document.getElementById("promotion-records").replaceChildren(...records.promotion.map((entry) =>
   makeRecord(entry, entry.date ? chartEntries.indexOf(entry) : undefined)
 ));
