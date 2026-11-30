@@ -1,8 +1,8 @@
 # Community submissions on Vercel
 
 1. Import this repository into Vercel, set the root directory to `review`, and use the **Other** framework preset.
-2. Connect a Neon PostgreSQL database to the Vercel project’s Production environment. Run [the community schema](community-schema.sql) and [the X archive seed](post-archive.sql) in the Neon SQL editor. The integration should supply `DATABASE_URL`.
-3. Set `SITE_ORIGIN` to the exact HTTPS production origin with no trailing slash. Set a high-entropy `SESSION_SECRET` of at least 32 characters in Production and redeploy.
+2. Connect a Neon PostgreSQL database to the Vercel project’s Production environment. The integration should supply `DATABASE_URL`.
+3. Set `SITE_ORIGIN` to the exact HTTPS production origin with no trailing slash. Set a high-entropy `SESSION_SECRET` of at least 32 characters in Production and redeploy. The production build applies the [community schema](../review/server/sql/community-schema.sql) and [X archive seed](../review/server/sql/post-archive.sql).
 4. Open the production site's **Submit evidence** dialog. Use clearly labeled synthetic links to verify anonymous submission of both lead types, immediate listing, and vote switching. Remove only the synthetic rows by their known IDs and source URLs after the test; associated votes are removed by the foreign key.
 
 Visitors can publish a public source, description, and optional public X handle without an account. New posts are labeled as unverified community leads. Existing pending posts are unaffected. The site discards the visitor's raw IP and uses a daily keyed digest for the three-submission cap. A honeypot rejects basic bots. Duplicate posts with the same normalized source, type, and creator handle are rejected.
