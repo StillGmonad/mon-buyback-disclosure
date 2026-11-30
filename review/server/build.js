@@ -12,10 +12,6 @@ if (VERCEL_ENV === "production" && connectionString) {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock(4918201163)");
     for (const sql of statements) await client.query(sql);
-    const fixtures = [["1", "https://example.com/mon-public-lead-qa/20261130-efa9fc2/creator", "Production QA fixture for a creator lead. This is synthetic data and makes no allegation."], ["2", "https://example.com/mon-public-lead-qa/20261130-efa9fc2/evidence", "Production QA fixture for an evidence link. This is synthetic data and makes no allegation."]];
-    for (const fixture of fixtures) {
-      await client.query("DELETE FROM submissions WHERE id = $1 AND source_url = $2 AND details = $3 AND author_id IS NULL", fixture);
-    }
     await client.query("COMMIT");
     console.log("Community schema and X archive are ready.");
   } catch (error) {
