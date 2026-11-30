@@ -57,3 +57,7 @@ li a { min-width: 4.2rem; font-weight: 650; }
   .columns { grid-template-columns: 1fr; gap: 0; }
   .panel { padding: 16px; }
 }
+
+.languages { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.languages a { margin: 0; padding: 5px 10px; border-radius: 5px; }
+.languages a[aria-current="page"] { background: #dfece2; font-weight: 700; text-decoration: none; }

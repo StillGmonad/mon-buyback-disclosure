@@ -5,6 +5,30 @@ const draft = document.querySelector("#draft");
 const status = document.querySelector("#status");
 const copyButton = document.querySelector("#copy");
 const downloadButton = document.querySelector("#download");
+const messagesByLanguage = {
+  en: {
+    required: "Please fill out this field.",
+    generated: "Draft generated. You can edit it directly.",
+    copied: "Draft copied.",
+    selected: "Draft selected. Use your system copy shortcut.",
+    downloaded: "TXT download started.",
+  },
+  ko: {
+    required: "이 항목을 작성해 주세요.",
+    generated: "초안을 만들었습니다. 직접 수정할 수 있습니다.",
+    copied: "초안을 복사했습니다.",
+    selected: "초안을 선택했습니다. 복사 단축키를 사용하세요.",
+    downloaded: "TXT 다운로드를 시작했습니다.",
+  },
+  "zh-CN": {
+    required: "请填写这一项。",
+    generated: "已生成草稿，可直接编辑。",
+    copied: "已复制草稿。",
+    selected: "已选中草稿，请使用系统复制快捷键。",
+    downloaded: "已发起 TXT 下载。",
+  },
+};
+const messages = messagesByLanguage[document.documentElement.lang] ?? messagesByLanguage.en;
 const sections = [
   ["statement", "Statement and context"],
   ["concern", "Reason for requesting review"],
@@ -22,7 +46,7 @@ function updateActions() {
 report.addEventListener("submit", (event) => event.preventDefault());
 document.querySelector("#generate").addEventListener("click", () => {
   for (const field of report.querySelectorAll("[required]")) {
-    field.setCustomValidity(field.value.trim() ? "" : "请填写这一项。");
+    field.setCustomValidity(field.value.trim() ? "" : messages.required);
   }
   if (!report.reportValidity()) return;
 
@@ -37,7 +61,7 @@ document.querySelector("#generate").addEventListener("click", () => {
     "Please review the statements and supporting records described above.",
   ].join("\n\n");
   updateActions();
-  status.textContent = "已生成草稿，可直接编辑。";
+  status.textContent = messages.generated;
   draft.focus();
 });
 
@@ -51,11 +75,11 @@ draft.addEventListener("input", () => {
 copyButton.addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText(draft.value);
-    status.textContent = "已复制草稿。";
+    status.textContent = messages.copied;
   } catch {
     draft.focus();
     draft.select();
-    status.textContent = "已选中草稿，请使用系统复制快捷键。";
+    status.textContent = messages.selected;
   }
 });
 downloadButton.addEventListener("click", () => {
@@ -66,5 +90,5 @@ downloadButton.addEventListener("click", () => {
   link.download = "mon-buyback-review-tip.txt";
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  status.textContent = "已发起 TXT 下载。";
+  status.textContent = messages.downloaded;
 });

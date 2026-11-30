@@ -1,11 +1,13 @@
-# MON buyback disclosure review
+# MON open-market purchase disclosures
 
-This community project collects public sources about a question for review: did Category Labs' MON open-market purchase announcements or related statements materially mislead investors? The public record here documents what was said. It does not establish fraud or liability.
+| Date (UTC) | Speaker | What the source records |
+| --- | --- | --- |
+| Jan. 21, 2026 | Category Labs | Announced possible discretionary purchases of up to USD 30 million in MON during the first half of 2026. [Original announcement](https://x.com/category_xyz/status/2013988153888055806) |
+| Apr. 29, 2026 | Category Labs | Increased the potential authorization ceiling to USD 80 million through year-end. The update expressly left execution to its discretion and did not commit to a specific purchase amount. [Update](https://x.com/category_xyz/status/2049602286159106223) |
+| Nov. 30, 2026 | James Hunsaker | Said the announcement was drafted in consultation with a law firm and expressed his view that further disclosure would typically wait until the program ended. [Question](https://x.com/whitesocks256/status/2127258267730792719) · [Reply](https://x.com/_jhunsaker/status/2127260651768668406) |
 
-## Prepare and file a report
+These sources establish what was publicly said. Actual execution, applicable disclosure obligations, and legal jurisdiction require separate evidence.
 
-1. Read the [source timeline](evidence.md). Preserve the exact statement, publication time, and surrounding context.
-2. Open the [local draft tool](../index.html) or use the [plain-text template](../templates/regulator-tip.txt). Describe your firsthand observations and supporting records in your own words.
-3. Choose an applicable [official reporting channel](reporting.md) and submit directly. Keep your confirmation number privately.
-
-When this repository is hosted on GitHub with Issues enabled, use the issue templates for public sources, corrections, or community questions. Use the regulator's own submission channel for private evidence and identifying information.
+- What exact statement might have led someone to understand the authorization as a definite commitment? Preserve its wording and qualifications.
+- What independently verifiable record, if any, conflicts with that statement? Distinguish observed transfers from inferences about wallet ownership or purpose.
+- If you traded, when did you see the statement, where did you trade, and what happened? Keep your transaction records and any loss calculation private.

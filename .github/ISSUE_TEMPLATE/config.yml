@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Submit a confidential tip to the SEC
+  - name: SEC · Tips, Complaints, and Referrals
     url: https://www.sec.gov/welcome-tips-complaints-and-referrals
-    about: Use the SEC's official portal for private material relevant to federal securities law.
-  - name: New York financial fraud complaint
+    about: Securities law leads / 증권법 관련 제보 / 证券法相关线索
+  - name: NYAG · Financial Fraud Complaint
     url: https://pcf.ag.ny.gov/form/FFC
-    about: Use the state form for financial fraud concerns with a New York connection.
-  - name: Submit a tip to the CFTC
+    about: Financial fraud with a New York connection / 뉴욕주 관련 금융 사기 / 涉纽约州的金融欺诈
+  - name: CFTC · Enforcement Tips and Complaints
     url: https://www.cftc.gov/complaint
-    about: Use the CFTC's official channels for relevant commodity fraud or manipulation concerns.
+    about: Commodity market fraud or manipulation / 상품 시장의 사기·시세조종 / 商品市场欺诈或操纵

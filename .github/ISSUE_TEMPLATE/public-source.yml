@@ -1,22 +1,22 @@
-name: 公开来源 / Public source
-description: 提交公开原始来源或勘误 / Share a verifiable public source or correction
+name: Public source · 공개 자료 · 公开来源
+description: Share a verifiable source or correction / 검증 가능한 자료·정정 / 公开来源或勘误
 body:
   - type: input
     id: source
     attributes:
-      label: 原始公开链接 / Original public URL
+      label: Original public URL · 원문 링크 · 原始链接
     validations:
       required: true
   - type: textarea
     id: relevance
     attributes:
-      label: 时间、上下文及材料支持的事实 / Date, context, and what the source supports
+      label: Date, context, and relevance · 날짜·맥락·관련성 · 时间、背景和关联
     validations:
       required: true
   - type: checkboxes
     id: privacy
     attributes:
-      label: 公开范围 / Public sharing
+      label: Public sharing · 공개 범위 · 公开范围
       options:
-        - label: 我确认内容可公开，且不含私人资料 / I have excluded private or identifying material.
+        - label: I excluded private and identifying information. / 개인정보를 제외했습니다. / 我已去除私人及身份资料。
           required: true

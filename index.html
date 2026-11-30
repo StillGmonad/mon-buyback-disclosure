@@ -1,60 +1,62 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-  <title>MON 回购披露核查 · 举报草稿</title>
+  <title>MON Buyback Disclosure Review · Report Draft</title>
   <link rel="stylesheet" href="style.css">
   <script src="draft.js" defer></script>
 </head>
 <body>
   <main>
     <header>
-      <p class="kicker">MON / 披露核查</p>
-      <h1>准备你的举报材料</h1>
-      <p class="intro">记录你看到的具体陈述、掌握的证据，以及希望监管机构核查的问题。</p>
-      <a href="https://x.com/category_xyz/status/2049602286159106223" target="_blank" rel="noopener noreferrer">回购更新原文 ↗</a>
-      <a href="https://x.com/_jhunsaker/status/2127260651768668406" target="_blank" rel="noopener noreferrer">James 的公开回复 ↗</a>
+      <nav class="languages" aria-label="Language"><a href="index.html" lang="en" hreflang="en" aria-current="page">English</a><a href="ko.html" lang="ko" hreflang="ko">한국어</a><a href="zh-CN.html" lang="zh-CN" hreflang="zh-CN">简体中文</a></nav>
+      <p class="kicker">MON / DISCLOSURE REVIEW</p>
+      <h1>Prepare your report</h1>
+      <p class="intro">Record the statement, your evidence, and the question you want the regulator to review.</p>
+      <a href="https://x.com/category_xyz/status/2049602286159106223" target="_blank" rel="noopener noreferrer">Original buyback update ↗</a>
+      <a href="https://x.com/_jhunsaker/status/2127260651768668406" target="_blank" rel="noopener noreferrer">James’s public reply ↗</a>
+      <a href="https://github.com/StillGmonad/mon-buyback-disclosure/blob/main/templates/agent.en.md" target="_blank" rel="noopener noreferrer">Agent instructions ↗</a>
     </header>
     <div class="columns">
       <section class="panel" aria-labelledby="facts">
-        <h2 id="facts">填写事实</h2>
-        <p id="instructions">请用英文填写。系统将原样保留你的文字，并加上英文结构。输入只保存在当前页面。</p>
+        <h2 id="facts">Describe the facts</h2>
+        <p id="instructions">Write in English. The tool adds headings and keeps your wording. Leaving or reloading clears the page.</p>
         <form id="report" aria-describedby="instructions" autocomplete="off">
-          <label for="statement">被质疑的具体陈述</label>
+          <label for="statement">Specific statement in question</label>
           <textarea id="statement" name="statement" required rows="3" placeholder="Exact statement, speaker, date, and source URL"></textarea>
-          <label for="concern">为什么值得核查</label>
+          <label for="concern">Why it warrants review</label>
           <textarea id="concern" name="concern" required rows="3" placeholder="Describe the discrepancy and what supports it"></textarea>
-          <label for="observation">你如何获知 <span>选填</span></label>
+          <label for="observation">How you learned about it <span>Optional</span></label>
           <textarea id="observation" name="observation" rows="2" placeholder="Firsthand observations or public sources"></textarea>
-          <label for="impact">交易与影响 <span>选填</span></label>
+          <label for="impact">Trade and impact <span>Optional</span></label>
           <textarea id="impact" name="impact" rows="2" placeholder="Platform, date, and documented effect on your decision"></textarea>
-          <label for="records">地区关联和附件说明 <span>选填</span></label>
+          <label for="records">Jurisdiction and attachments <span>Optional</span></label>
           <textarea id="records" name="records" rows="2" placeholder="Relevant location, original documents, or trade records"></textarea>
-          <button id="generate" type="button">生成英文草稿</button>
-          <noscript><p>请启用 JavaScript，或下载 <a href="templates/regulator-tip.txt">英文纯文本模板</a>。</p></noscript>
+          <button id="generate" type="button">Generate English draft</button>
+          <noscript><p>Enable JavaScript or download the <a href="templates/regulator-tip.txt">plain-text English template</a>.</p></noscript>
         </form>
       </section>
       <div>
         <section class="panel" aria-labelledby="draft-heading">
-          <h2 id="draft-heading">核对英文草稿</h2>
-          <label for="draft">可直接修改</label>
-          <textarea id="draft" lang="en" rows="12" spellcheck="false" autocomplete="off" placeholder="生成后在这里核对并编辑。"></textarea>
+          <h2 id="draft-heading">Review your English draft</h2>
+          <label for="draft">Edit the draft</label>
+          <textarea id="draft" lang="en" rows="12" spellcheck="false" autocomplete="off" placeholder="Review and edit the draft here."></textarea>
           <div class="actions">
-            <button id="copy" type="button" disabled>复制</button>
-            <button id="download" type="button" disabled>下载 TXT</button>
+            <button id="copy" type="button" disabled>Copy</button>
+            <button id="download" type="button" disabled>Download TXT</button>
           </div>
           <p id="status" role="status"></p>
         </section>
         <section class="panel" aria-labelledby="agencies">
-          <h2 id="agencies">美国官方提交入口</h2>
-          <p>按事实选择渠道。在机构官网提交草稿及原始证据。</p>
+          <h2 id="agencies">Official U.S. reporting channels</h2>
+          <p>Choose an applicable agency and submit on its official website.</p>
           <ul>
-            <li><a href="https://pcf.ag.ny.gov/form/FFC" target="_blank" rel="noopener noreferrer">NYAG ↗</a><span>有纽约关联的金融欺诈线索</span></li>
-            <li><a href="https://www.sec.gov/welcome-tips-complaints-and-referrals" target="_blank" rel="noopener noreferrer">SEC ↗</a><span>可能涉及联邦证券法的误导性陈述</span></li>
-            <li><a href="https://www.cftc.gov/complaint" target="_blank" rel="noopener noreferrer">CFTC ↗</a><span>可能涉及商品交易的欺诈或操纵线索</span></li>
+            <li><a href="https://pcf.ag.ny.gov/form/FFC" target="_blank" rel="noopener noreferrer">NYAG ↗</a><span>Financial fraud with a New York connection</span></li>
+            <li><a href="https://www.sec.gov/welcome-tips-complaints-and-referrals" target="_blank" rel="noopener noreferrer">SEC ↗</a><span>Potentially misleading statements involving federal securities law</span></li>
+            <li><a href="https://www.cftc.gov/complaint" target="_blank" rel="noopener noreferrer">CFTC ↗</a><span>Possible fraud or manipulation involving commodity transactions</span></li>
           </ul>
         </section>
       </div>

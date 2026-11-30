@@ -1,21 +1,21 @@
-name: 社区提问 / Community question
-description: 提出有关 MON 回购披露的问题 / Ask a question about MON buyback disclosures
+name: Community question · 커뮤니티 질문 · 社区提问
+description: Ask about MON buyback disclosures / MON 매입 공시 질문 / 提出 MON 回购披露问题
 body:
   - type: textarea
     id: question
     attributes:
-      label: 希望核查的问题 / Question for review
-      description: 描述具体陈述和仍待核查的事项 / Identify the statement and what remains unknown.
+      label: Question for review · 검토할 질문 · 希望核查的问题
+      description: Identify the statement and what remains unknown. / 발언과 미확인 사항을 적어 주세요. / 说明具体陈述及待核查事项。
     validations:
       required: true
   - type: input
     id: source
     attributes:
-      label: 相关公开链接（如有） / Relevant public URL (optional)
+      label: Public URL (optional) · 공개 링크 (선택) · 公开链接（选填）
   - type: checkboxes
     id: privacy
     attributes:
-      label: 公开范围 / Public sharing
+      label: Public sharing · 공개 범위 · 公开范围
       options:
-        - label: 我确认内容可公开，且不含私人资料 / I have excluded private or identifying material.
+        - label: I excluded private and identifying information. / 개인정보를 제외했습니다. / 我已去除私人及身份资料。
           required: true
