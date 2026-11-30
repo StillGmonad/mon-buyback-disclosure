@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { Client } from "@neondatabase/serverless";
 
 const { DATABASE_URL, DATABASE_URL_UNPOOLED, VERCEL_ENV } = process.env;
@@ -20,4 +20,12 @@ if (VERCEL_ENV === "production" && connectionString) {
   } finally {
     await client.end();
   }
+}
+
+if (!process.exitCode) {
+  const root = new URL("../", import.meta.url);
+  const output = new URL("public/", root);
+  const assets = ["index.html", "style.css", "prices.js", "archive.js", "records.js", "timeline.js", "community.js", "review.js"];
+  await mkdir(output, { recursive: true });
+  await Promise.all(assets.map((file) => copyFile(new URL(file, root), new URL(file, output))));
 }
